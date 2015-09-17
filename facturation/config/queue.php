@@ -44,25 +44,25 @@ return [
 
 		'beanstalkd' => [
 			'driver' => 'beanstalkd',
-			'host'   => 'localhost',
-			'queue'  => 'default',
-			'ttr'    => 60,
+			'host'   => env('BEANSTALKD_HOST', 'localhost'),
+			'queue'  => env('BEANSTALKD_QUEUE', 'default'),
+			'ttr'    => env('BEANSTALKD_TTR', 60),
 		],
 
 		'sqs' => [
 			'driver' => 'sqs',
-			'key'    => 'your-public-key',
-			'secret' => 'your-secret-key',
-			'queue'  => 'your-queue-url',
-			'region' => 'us-east-1',
+			'key'    => env('SQS_KEY', 'your-public-key'),
+			'secret' => env('SQS_SECRET', 'your-secret-key'),
+			'queue'  => env('SQS_QUEUE', 'your-queue-url'),
+			'region' => env('SQS_REGION', 'us-east-1'),
 		],
 
 		'iron' => [
 			'driver'  => 'iron',
-			'host'    => 'mq-aws-us-east-1.iron.io',
-			'token'   => 'your-token',
-			'project' => 'your-project-id',
-			'queue'   => 'your-queue-name',
+			'host'    => env('IRON_HOST', 'mq-aws-us-east-1.iron.io'),
+			'token'   => env('IRON_TOKEN', 'your-token'),
+			'project' => env('IRON_PROJECT', 'your-project-id'),
+			'queue'   => env('IRON_QUEUE', 'your-queue-name'),
 			'encrypt' => true,
 		],
 
@@ -86,7 +86,8 @@ return [
 	*/
 
 	'failed' => [
-		'database' => 'mysql', 'table' => 'failed_jobs',
+		'database' => env('DB_CONNECTION', 'mysql'),
+		'table' => 'failed_jobs',
 	],
 
 ];

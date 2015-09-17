@@ -1,9 +1,9 @@
-## Facturation Laravel 5.0
+## Facturation Laravel 5.1
 
-Application Laravel 5.0 (compatible PHP 5.6) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+Application Laravel 5.1 LTS (compatible PHP >= 5.5.9) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
 
 ### Prerequis
-- PHP 5.6 avec l'extension `openssl`
+- PHP 5.5.9 ou 5.6 avec l'extension `openssl`
 - Composer
 - MySQL 5.6+ (ou MariaDB compatible)
 
@@ -16,15 +16,16 @@ Application Laravel 5.0 (compatible PHP 5.6) reproduisant les fonctionnalites de
    ```bash
    cp .env.example .env
    ```
-   Mettre a jour `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` ainsi qu'une cle d'application :
+   Mettre a jour au minimum `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, ainsi qu'une cle d'application :
    ```bash
    php artisan key:generate
    ```
-3. Creer la base de donnees MySQL puis executer les migrations et les jeux d'essai :
+3. (Optionnel) Ajuster les autres variables (.env) selon votre environnement (cache, queue, mail, AWS, Redis, etc.).
+4. Creer la base de donnees MySQL puis executer les migrations et les jeux d'essai :
    ```bash
    php artisan migrate --seed
    ```
-4. Creer au moins un utilisateur (table `users`) pour l'authentification HTTP Basic requise par les routes `api/*`.
+5. Creer au moins un utilisateur (table `users`) pour l'authentification HTTP Basic requise par les routes `api/*`.
    ```bash
    php artisan tinker
    >>> App\User::create(['name' => 'admin', 'email' => 'admin@example.test', 'password' => Hash::make('motdepasse')]);
