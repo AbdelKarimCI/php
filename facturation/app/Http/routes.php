@@ -11,24 +11,25 @@
 |
 */
 
-Route::get('/', [
-    'as' => 'factures.index',
-    'uses' => 'FacturePageController@index',
-]);
+Route::group(['middleware' => ['web']], function () {
+    Route::get('/', [
+        'as' => 'factures.index',
+        'uses' => 'FacturePageController@index',
+    ]);
 
-Route::get('factures', [
-    'as' => 'factures.list',
-    'uses' => 'FacturePageController@index',
-]);
+    Route::get('factures', [
+        'as' => 'factures.list',
+        'uses' => 'FacturePageController@index',
+    ]);
 
-Route::controllers([
-    'auth' => 'Auth\AuthController',
-    'password' => 'Auth\PasswordController',
-]);
+    Route::get('home', 'HomeController@index');
+
+    Route::auth();
+});
 
 Route::group([
     'prefix' => 'api',
-    'middleware' => 'auth.basic',
+    'middleware' => ['api', 'auth.basic'],
 ], function () {
     Route::get('clients', 'Api\ClientController@index');
     Route::get('clients/{identifiant}', 'Api\ClientController@show');

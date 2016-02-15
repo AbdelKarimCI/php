@@ -48,7 +48,7 @@ return [
 
 		'sqlite' => [
 			'driver'   => 'sqlite',
-			'database' => storage_path().'/database.sqlite',
+			'database' => database_path('database.sqlite'),
 			'prefix'   => '',
 		],
 
@@ -63,7 +63,8 @@ return [
 			'charset'   => 'utf8',
 			'collation' => 'utf8_unicode_ci',
 			'prefix'    => '',
-			'strict'    => false,
+			'strict'    => true,
+			'engine'    => null,
 		],
 
 		'pgsql' => [
@@ -115,7 +116,7 @@ return [
 
 	'redis' => [
 
-		'cluster' => false,
+		'cluster' => env('REDIS_CLUSTER', false),
 
 		'default' => [
 			'host'     => env('REDIS_HOST', '127.0.0.1'),

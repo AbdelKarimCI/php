@@ -48,12 +48,18 @@ return [
 			'root'   => storage_path('app'),
 		],
 
+		'public' => [
+			'driver' => 'local',
+			'root'   => storage_path('app/public'),
+			'visibility' => 'public',
+		],
+
 		's3' => [
 			'driver' => 's3',
-			'key'    => env('AWS_KEY', 'your-key'),
-			'secret' => env('AWS_SECRET', 'your-secret'),
-			'region' => env('AWS_REGION', 'your-region'),
-			'bucket' => env('AWS_BUCKET', 'your-bucket'),
+			'key'    => env('AWS_KEY'),
+			'secret' => env('AWS_SECRET'),
+			'region' => env('AWS_REGION', 'us-east-1'),
+			'bucket' => env('AWS_BUCKET'),
 		],
 
 		'rackspace' => [

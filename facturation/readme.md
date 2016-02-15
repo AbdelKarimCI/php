@@ -1,9 +1,9 @@
-## Facturation Laravel 5.1
+## Facturation Laravel 5.2
 
-Application Laravel 5.1 LTS (compatible PHP >= 5.5.9) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+Application Laravel 5.2 (compatible PHP >= 7.0.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
 
 ### Prerequis
-- PHP 5.5.9 ou 5.6 avec l'extension `openssl`
+- PHP 7.0.x avec l'extension `openssl`
 - Composer
 - MySQL 5.6+ (ou MariaDB compatible)
 
@@ -20,7 +20,10 @@ Application Laravel 5.1 LTS (compatible PHP >= 5.5.9) reproduisant les fonctionn
    ```bash
    php artisan key:generate
    ```
-3. (Optionnel) Ajuster les autres variables (.env) selon votre environnement (cache, queue, mail, AWS, Redis, etc.).
+3. (Optionnel) Ajuster les autres variables (.env) selon votre environnement (cache, queue, diffusion temps reel, mail, AWS, Redis, etc.) :
+   - `BROADCAST_DRIVER` (`null`, `log`, `redis`, `pusher`…)
+   - identifiants `PUSHER_*` / `MEMCACHED_*` si necessaire
+   - `FILESYSTEM_*`, `MAIL_*`, `AWS_*`, `MAILGUN_*`, `SES_*`, `STRIPE_SECRET`, etc.
 4. Creer la base de donnees MySQL puis executer les migrations et les jeux d'essai :
    ```bash
    php artisan migrate --seed
@@ -67,6 +70,7 @@ Toutes les routes sont protegees par HTTP Basic (`auth.basic`). Les corps JSON a
 ### Structure fonctionnelle
 - `app/Models` : entites Eloquent (`Client`, `Produit`, `Facture`, `DetailFacture`)
 - `app/Http/Controllers/Api` : controleurs REST avec serialisation compatible DTO .NET (`DtoMapper`)
+- `app/Http/Kernel.php` : middleware groups `web`/`api` (CSRF uniquement cote web, throttling 60 req/min sur l'API)
 - `resources/views/factures/index.blade.php` : vue Blade equivalente a `Default.aspx`
 - `database/migrations` : schema MySQL (clients, produits, factures, lignes)
 - `database/seeds/*` : donnees d'exemple (clients, produits, factures)
@@ -84,4 +88,5 @@ Toutes les routes sont protegees par HTTP Basic (`auth.basic`). Les corps JSON a
 ### Notes
 - Les totaux sont recalcules a chaque modification (factures et details).
 - Les controleurs acceptent aussi bien les noms de proprietes PascalCase (herites de l'API .NET) que snake_case.
+- L'API beneficie du throttling natif Laravel 5.2 (60 requetes/min par defaut via le middleware `api`).
 - Les migrations utilisent InnoDB avec cles etrangeres (`ON DELETE CASCADE` pour les details).
