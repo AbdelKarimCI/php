@@ -2,40 +2,28 @@
 
 use App\Http\Controllers\Controller;
 use App\User;
-use Illuminate\Foundation\Auth\AuthenticatesAndRegistersUsers;
-use Illuminate\Foundation\Auth\ThrottlesLogins;
+use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Validator;
 
-class AuthController extends Controller {
+class RegisterController extends Controller {
 
-	/*
-	|--------------------------------------------------------------------------
-	| Registration & Login Controller
-	|--------------------------------------------------------------------------
-	|
-	| This controller handles the registration of new users as well as the
-	| authentication of existing users. By default, this controller uses
-	| a simple trait to add these behaviors. Feel free to explore it!
-	|
-	*/
-
-	use AuthenticatesAndRegistersUsers, ThrottlesLogins;
+	use RegistersUsers;
 
 	/**
-	 * Where to redirect users after login / registration.
+	 * Where to redirect users after registration.
 	 *
 	 * @var string
 	 */
 	protected $redirectTo = '/home';
 
 	/**
-	 * Create a new authentication controller instance.
+	 * Create a new controller instance.
 	 *
 	 * @return void
 	 */
 	public function __construct()
 	{
-		$this->middleware($this->guestMiddleware(), ['except' => 'logout']);
+		$this->middleware('guest');
 	}
 
 	/**

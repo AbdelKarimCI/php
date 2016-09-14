@@ -1,36 +1,6 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| Application Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register all of the routes for an application.
-| It's a breeze. Simply tell Laravel the URIs it should respond to
-| and give it the controller to call when that URI is requested.
-|
-*/
-
-Route::group(['middleware' => ['web']], function () {
-    Route::get('/', [
-        'as' => 'factures.index',
-        'uses' => 'FacturePageController@index',
-    ]);
-
-    Route::get('factures', [
-        'as' => 'factures.list',
-        'uses' => 'FacturePageController@index',
-    ]);
-
-    Route::get('home', 'HomeController@index');
-
-    Route::auth();
-});
-
-Route::group([
-    'prefix' => 'api',
-    'middleware' => ['api', 'auth.basic'],
-], function () {
+Route::group(['middleware' => 'auth.basic'], function () {
     Route::get('clients', 'Api\ClientController@index');
     Route::get('clients/{identifiant}', 'Api\ClientController@show');
     Route::post('clients', 'Api\ClientController@store');
