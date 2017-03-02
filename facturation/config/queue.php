@@ -12,11 +12,11 @@ return [
 	| syntax for each one. Here you may set the default queue driver.
 	|
 	| Supported: "null", "sync", "database", "beanstalkd",
-	|            "sqs", "iron", "redis"
+	|            "sqs", "redis"
 	|
 	*/
 
-	'default' => env('QUEUE_DRIVER', 'sync'),
+	'default' => env('QUEUE_CONNECTION', env('QUEUE_DRIVER', 'sync')),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -39,38 +39,31 @@ return [
 			'driver' => 'database',
 			'table' => 'jobs',
 			'queue' => 'default',
-			'expire' => 60,
+			'retry_after' => 90,
 		],
 
 		'beanstalkd' => [
 			'driver' => 'beanstalkd',
-			'host'   => env('BEANSTALKD_HOST', 'localhost'),
-			'queue'  => env('BEANSTALKD_QUEUE', 'default'),
-			'ttr'    => env('BEANSTALKD_TTR', 60),
+			'host' => env('BEANSTALKD_HOST', 'localhost'),
+			'queue' => env('BEANSTALKD_QUEUE', 'default'),
+			'retry_after' => env('QUEUE_RETRY_AFTER', 90),
+			'block_for' => 0,
 		],
 
 		'sqs' => [
 			'driver' => 'sqs',
-			'key'    => env('SQS_KEY', 'your-public-key'),
-			'secret' => env('SQS_SECRET', 'your-secret-key'),
-			'queue'  => env('SQS_QUEUE', 'your-queue-url'),
+			'key' => env('SQS_KEY'),
+			'secret' => env('SQS_SECRET'),
+			'prefix' => env('SQS_PREFIX', 'https://sqs.us-east-1.amazonaws.com/your-account-id'),
+			'queue' => env('SQS_QUEUE', 'your-queue-name'),
 			'region' => env('SQS_REGION', 'us-east-1'),
-		],
-
-		'iron' => [
-			'driver'  => 'iron',
-			'host'    => env('IRON_HOST', 'mq-aws-us-east-1.iron.io'),
-			'token'   => env('IRON_TOKEN', 'your-token'),
-			'project' => env('IRON_PROJECT', 'your-project-id'),
-			'queue'   => env('IRON_QUEUE', 'your-queue-name'),
-			'encrypt' => true,
 		],
 
 		'redis' => [
 			'driver' => 'redis',
 			'connection' => 'default',
-			'queue'  => 'default',
-			'expire' => 60,
+			'queue' => env('REDIS_QUEUE', 'default'),
+			'retry_after' => 90,
 		],
 
 	],

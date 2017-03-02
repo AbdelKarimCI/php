@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
 Route::get('/', [
     'as' => 'factures.index',
     'uses' => 'FacturePageController@index',
@@ -12,4 +15,4 @@ Route::get('factures', [
 
 Auth::routes();
 
-Route::get('/home', 'HomeController@index');
+Route::get('/home', 'HomeController@index')->name('home');

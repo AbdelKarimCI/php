@@ -1,14 +1,15 @@
-## Facturation Laravel 5.3
+## Facturation Laravel 5.4
 
-Application Laravel 5.3 (compatible PHP >= 7.0.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
 
 ### Prerequis
-- PHP 7.0.x avec l'extension `openssl`
+- PHP 7.1.x avec l'extension `openssl`
 - Composer
+- Node.js / NPM (Laravel Mix)
 - MySQL 5.6+ (ou MariaDB compatible)
 
 ### Installation
-1. Installer les dependances :
+1. Installer les dependances PHP :
    ```bash
    composer install
    ```
@@ -16,14 +17,13 @@ Application Laravel 5.3 (compatible PHP >= 7.0.0) reproduisant les fonctionnalit
    ```bash
    cp .env.example .env
    ```
-   Mettre a jour au minimum `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, ainsi qu'une cle d'application :
+   Mettre a jour au minimum `APP_KEY` (via `php artisan key:generate`), `APP_URL`, les informations MySQL (`DB_*`) et eventuellement les drivers (cache, queue, broadcast).
+3. (Optionnel) Installer les dependances front-end et compiler les assets :
    ```bash
-   php artisan key:generate
+   npm install
+   npm run dev
    ```
-3. (Optionnel) Ajuster les autres variables `.env` selon votre environnement (cache, filesystems, queue, diffusion temps reel, notifications, etc.) :
-   - `BROADCAST_DRIVER` (`null`, `log`, `redis`, `pusher`...)
-   - Identifiants `PUSHER_*`, `MEMCACHED_*`, `MAIL_*`, `AWS_*`, `MAILGUN_*`, `SES_*`, `STRIPE_SECRET`, etc.
-4. Creer la base de donnees MySQL puis executer les migrations et jeux d'essai :
+4. Creer la base de donnees puis executer les migrations et jeux d'essai :
    ```bash
    php artisan migrate --seed
    ```
@@ -66,13 +66,13 @@ Toutes les routes sont protegees par HTTP Basic (`auth.basic`). Les corps JSON a
 | `DELETE /api/factures/{numero}/details/{reference}` | Suppression d'une ligne |
 
 ### Structure fonctionnelle
-- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.3 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
 - `app/Providers/RouteServiceProvider` + `BroadcastServiceProvider` : chargent automatiquement les nouveaux fichiers de routes et l'enregistrement des canaux temps reel.
-- `app/Http/Kernel.php` : piles `web`/`api` utilisant les nouveaux middlewares (`ValidatePostSize`, `TrimStrings`, `SubstituteBindings`).
-- `app/Http/Controllers/Auth` : controleurs `Login/Register/Forgot/Reset` alignes sur les traits 5.3 (`AuthenticatesUsers`, `RegistersUsers`, `SendsPasswordResetEmails`, `ResetsPasswords`).
-- `app/Models` : entites metiers (`Client`, `Produit`, `Facture`, `DetailFacture`) + `App\User` desormais `Notifiable`.
-- `app/Services/DtoMapper` : transformation DTO <-> domaine.
-- `resources/views/factures/index.blade.php` : vue equivalente a `Default.aspx`.
+- `app/Http/Kernel.php` : piles `web`/`api` utilisant les nouveaux middlewares (`ValidatePostSize`, `TrimStrings`, `ConvertEmptyStringsToNull`, `SubstituteBindings`).
+- `app/Http/Controllers/Auth` : controleurs `Login/Register/Forgot/Reset` alignes sur les traits 5.4 (authentification + notifications de reinitialisation).
+- `app/Models` : entites metiers (`Client`, `Produit`, `Facture`, `DetailFacture`) + `App\User` `Notifiable` pour les notifications.
+- `resources/views` : formulaires d'authentification mis a jour (routes nommees, meta CSRF, layout responsive).
+- `resources/assets` + `webpack.mix.js` : configuration Laravel Mix (Webpack) remplaçant Elixir/Gulp.
 - `database/migrations` & `database/seeds` : schema MySQL et donnees d'exemple.
 
 ### Tests et outils
@@ -88,6 +88,6 @@ Toutes les routes sont protegees par HTTP Basic (`auth.basic`). Les corps JSON a
 ### Notes
 - Les totaux de factures sont recalcules a chaque modification (factures et details).
 - Les controleurs acceptent indifferemment les proprietes PascalCase (heritees de l'API .NET) ou snake_case.
-- Middleware `api` applique le throttling 60 req/min (valeur par defaut Laravel 5.3).
+- Middleware `api` applique le throttling 60 req/min (valeur par defaut Laravel 5.4).
 - Les migrations utilisent InnoDB avec cles etrangeres (`ON DELETE CASCADE` pour les details).
 - L'infrastructure de notifications/broadcast (Pusher, Redis...) est prete via `Notification` et les canaux declares dans `routes/channels.php`.

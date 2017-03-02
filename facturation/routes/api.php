@@ -1,6 +1,13 @@
 <?php
 
-Route::group(['middleware' => 'auth.basic'], function () {
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:api')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+Route::middleware('auth.basic')->group(function () {
     Route::get('clients', 'Api\ClientController@index');
     Route::get('clients/{identifiant}', 'Api\ClientController@show');
     Route::post('clients', 'Api\ClientController@store');
