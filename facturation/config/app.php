@@ -25,7 +25,6 @@ return [
     'log_level' => env('APP_LOG_LEVEL', 'debug'),
 
     'providers' => [
-        Illuminate\Foundation\Providers\ArtisanServiceProvider::class,
         Illuminate\Auth\AuthServiceProvider::class,
         Illuminate\Broadcasting\BroadcastServiceProvider::class,
         Illuminate\Bus\BusServiceProvider::class,

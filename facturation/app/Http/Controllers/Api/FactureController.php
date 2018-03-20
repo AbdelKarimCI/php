@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\FactureResource;
 use App\Models\Client;
 use App\Models\DetailFacture;
 use App\Models\Facture;
@@ -23,11 +24,7 @@ class FactureController extends Controller
             ->orderBy('numero')
             ->get();
 
-        $payload = $factures->map(function (Facture $facture) {
-            return DtoMapper::factureToDto($facture);
-        })->values();
-
-        return response()->json($payload, 200);
+        return FactureResource::collection($factures);
     }
 
     public function show($numero)
@@ -41,7 +38,7 @@ class FactureController extends Controller
             return $this->notFound("Facture introuvable.");
         }
 
-        return response()->json(DtoMapper::factureToDto($facture), 200);
+        return new FactureResource($facture);
     }
 
     public function store(Request $request)
@@ -82,8 +79,9 @@ class FactureController extends Controller
             return $facture->fresh(['client', 'details']);
         });
 
-        return response()
-            ->json(DtoMapper::factureToDto($facture), 201)
+        return (new FactureResource($facture))
+            ->response()
+            ->setStatusCode(201)
             ->header('Location', url('api/factures/' . $facture->numero));
     }
 
@@ -139,7 +137,7 @@ class FactureController extends Controller
             return $facture->fresh(['client', 'details']);
         });
 
-        return response()->json(DtoMapper::factureToDto($facture), 200);
+        return new FactureResource($facture);
     }
 
     public function destroy($numero)

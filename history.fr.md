@@ -1,0 +1,75 @@
+# Historique du d├®p├┤t
+
+Ce document pr├®sente les principaux commits du d├®p├┤t php.
+
+## Chronologie
+
+### 2018-03-20 | HEAD
+- Message : Mise a jour Laravel 5.5 (LTS) + PHP 7.2
+- Contexte (extrait du README) : Application Laravel 5.5 LTS (compatible PHP >= 7.2.0) qui reproduit les projets .NET `WebApiApp` et `WebFormsApp` (framework 5.5.39, Mix 1.x, PHP 7.2).
+- Points cles du README :
+  - API Resources pour serialiser les reponses JSON sans modifier le format historique (`JsonResource::withoutWrapping()`).
+  - Middleware `TrustProxies`, priorite des middleware et scripts Composer alignes sur Laravel 5.5.
+  - `composer.json` force PHP 7.2 (`config.platform.php = 7.2.0`) et supprime `artisan optimize`.
+  - Documentation mise a jour (install, tests, notes).
+
+### 2017-09-19 | 02cd66d
+- Message : Migration vers Laravel 5.5 (LTS)
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+
+### 2017-03-01 | 744833c
+- Message : Migration Laravel 5.4
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+
+### 2016-09-13 | 1bc043e
+- Message : Passer ├á Laravel 5.3
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+
+### 2016-02-15 | 1afb2d4
+- Message : Passer ├á Laravel 5.2
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+
+### 2015-09-16 | 3d5f1d1
+- Message : Passer ├á Laravel 5.1 (LTS)
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+
+### 2015-03-10 | 50a787f
+- Message : Facturation Laravel 5.0
+- Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
+- Points cl├®s du README :
+  - PHP 7.1.x avec l'extension `openssl`
+  - Composer
+  - Node.js / NPM (Laravel Mix)
+  - MySQL 5.6+ (ou MariaDB compatible)
+  - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+

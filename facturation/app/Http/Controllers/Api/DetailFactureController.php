@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\DetailFactureResource;
 use App\Models\DetailFacture;
 use App\Models\Facture;
 use App\Models\Produit;
@@ -22,16 +23,10 @@ class DetailFactureController extends Controller
 
         $facture = $this->findFacture($numero);
         if (!$facture) {
-            return response()->json([], 200);
+            return DetailFactureResource::collection(collect());
         }
 
-        $payload = $facture->details
-            ->map(function (DetailFacture $detail) {
-                return DtoMapper::detailToDto($detail);
-            })
-            ->values();
-
-        return response()->json($payload, 200);
+        return DetailFactureResource::collection($facture->details);
     }
 
     public function show($numero, $reference)
@@ -49,7 +44,7 @@ class DetailFactureController extends Controller
             return $this->notFound("Detail introuvable.");
         }
 
-        return response()->json(DtoMapper::detailToDto($detail), 200);
+        return new DetailFactureResource($detail);
     }
 
     public function store(Request $request, $numero)
@@ -109,8 +104,9 @@ class DetailFactureController extends Controller
             return $detail->fresh();
         });
 
-        return response()
-            ->json(DtoMapper::detailToDto($detail), 201)
+        return (new DetailFactureResource($detail))
+            ->response()
+            ->setStatusCode(201)
             ->header('Location', url('api/factures/' . $numero . '/details/' . $detail->produit_reference));
     }
 
@@ -180,7 +176,7 @@ class DetailFactureController extends Controller
             return $detail->fresh();
         });
 
-        return response()->json(DtoMapper::detailToDto($detail), 200);
+        return new DetailFactureResource($detail);
     }
 
     public function destroy($numero, $reference)

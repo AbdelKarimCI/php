@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ProduitResource;
 use App\Models\Produit;
 use App\Services\DtoMapper;
 use Illuminate\Http\Request;
@@ -14,11 +15,7 @@ class ProduitController extends Controller
     {
         $produits = Produit::orderBy('designation')->get();
 
-        $payload = $produits->map(function (Produit $produit) {
-            return DtoMapper::produitToDto($produit);
-        })->values();
-
-        return response()->json($payload, 200);
+        return ProduitResource::collection($produits);
     }
 
     public function show($reference)
@@ -32,7 +29,7 @@ class ProduitController extends Controller
             return $this->notFound("Produit introuvable.");
         }
 
-        return response()->json(DtoMapper::produitToDto($produit), 200);
+        return new ProduitResource($produit);
     }
 
     public function store(Request $request)
@@ -51,8 +48,9 @@ class ProduitController extends Controller
 
         $produit = Produit::create($data);
 
-        return response()
-            ->json(DtoMapper::produitToDto($produit), 201)
+        return (new ProduitResource($produit))
+            ->response()
+            ->setStatusCode(201)
             ->header('Location', url('api/produits/' . $produit->reference));
     }
 
@@ -94,7 +92,7 @@ class ProduitController extends Controller
         ]);
         $produit->save();
 
-        return response()->json(DtoMapper::produitToDto($produit), 200);
+        return new ProduitResource($produit);
     }
 
     public function destroy($reference)

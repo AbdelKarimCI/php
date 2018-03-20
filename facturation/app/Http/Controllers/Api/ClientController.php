@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ClientResource;
 use App\Models\Client;
 use App\Services\DtoMapper;
 use Illuminate\Http\Request;
@@ -14,11 +15,7 @@ class ClientController extends Controller
     {
         $clients = Client::orderBy('identifiant')->get();
 
-        $payload = $clients->map(function (Client $client) {
-            return DtoMapper::clientToDto($client);
-        })->values();
-
-        return response()->json($payload, 200);
+        return ClientResource::collection($clients);
     }
 
     public function show($identifiant)
@@ -32,7 +29,7 @@ class ClientController extends Controller
             return $this->notFound("Client introuvable.");
         }
 
-        return response()->json(DtoMapper::clientToDto($client), 200);
+        return new ClientResource($client);
     }
 
     public function store(Request $request)
@@ -51,8 +48,9 @@ class ClientController extends Controller
 
         $client = Client::create($data);
 
-        return response()
-            ->json(DtoMapper::clientToDto($client), 201)
+        return (new ClientResource($client))
+            ->response()
+            ->setStatusCode(201)
             ->header('Location', url('api/clients/' . $client->identifiant));
     }
 
@@ -94,7 +92,7 @@ class ClientController extends Controller
         ]);
         $client->save();
 
-        return response()->json(DtoMapper::clientToDto($client), 200);
+        return new ClientResource($client);
     }
 
     public function destroy($identifiant)

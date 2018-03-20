@@ -2,10 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Client;
-use App\Models\Produit;
-use App\Models\Facture;
-use App\Models\DetailFacture;
 use Carbon\Carbon;
 
 class DtoMapper
@@ -92,60 +88,6 @@ class DtoMapper
                 ? self::clientFromPayload($data['client'])
                 : null,
             'details' => $details,
-        ];
-    }
-
-    public static function clientToDto(Client $client)
-    {
-        return [
-            'Identifiant' => $client->identifiant,
-            'Nom' => $client->nom,
-            'Email' => $client->email,
-        ];
-    }
-
-    public static function produitToDto(Produit $produit)
-    {
-        return [
-            'Reference' => $produit->reference,
-            'Designation' => $produit->designation,
-            'PrixUnitaire' => (float) $produit->prix_unitaire,
-        ];
-    }
-
-    public static function detailToDto(DetailFacture $detail)
-    {
-        return [
-            'Produit' => [
-                'Reference' => $detail->produit_reference,
-                'Designation' => $detail->designation,
-                'PrixUnitaire' => (float) $detail->prix_unitaire,
-            ],
-            'Quantite' => (int) $detail->quantite,
-            'PrixUnitaire' => (float) $detail->prix_unitaire,
-            'TotalLigne' => (float) $detail->total_ligne,
-        ];
-    }
-
-    public static function factureToDto(Facture $facture)
-    {
-        $facture->load(['client', 'details']);
-
-        return [
-            'Numero' => $facture->numero,
-            'DateEmission' => $facture->date_emission
-                ? $facture->date_emission->toIso8601String()
-                : null,
-            'Client' => $facture->client
-                ? self::clientToDto($facture->client)
-                : null,
-            'Details' => $facture->details
-                ->map(function (DetailFacture $detail) {
-                    return self::detailToDto($detail);
-                })
-                ->values()
-                ->all(),
-            'TotalHT' => (float) $facture->total_ht,
         ];
     }
 

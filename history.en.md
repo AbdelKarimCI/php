@@ -1,0 +1,199 @@
+# Repository History
+
+This document provides English translations of the README content for each commit in the `php` repository.
+
+## 2018-03-20 | HEAD
+
+### Billing Laravel 5.5 (PHP 7.2 refresh)
+Laravel 5.5 LTS upgrade (framework 5.5.39, PHP 7.2.x, Laravel Mix 1.x, Composer 1.x).
+
+#### Highlights
+- HTTP resources (`App\Http\Resources`) replace the DTO response builders while preserving the legacy JSON fields via `JsonResource::withoutWrapping()`.
+- `TrustProxies` middleware and middleware priority list align the stack with the official 5.5 defaults.
+- Composer now requires PHP 7.2 (`config.platform.php = 7.2.0`) and removes deprecated `artisan optimize` hooks.
+- Updated installation/testing notes to reflect toolchain (PHPUnit 6, curl checks, Mix workflows).
+
+## 2017-09-19 | 02cd66d
+
+### Billing Laravel 5.4
+Laravel 5.4 application (PHP >= 7.1.0) that mirrors the .NET projects `WebApiApp` (secured REST API) and `WebFormsApp` (invoice browsing) using MySQL.
+
+#### Prerequisites
+- PHP 7.1.x with the `openssl` extension
+- Composer
+- Node.js / NPM (Laravel Mix)
+- MySQL 5.6+ (or compatible MariaDB)
+
+#### Installation
+1. Install the PHP dependencies:
+   ```bash
+   composer install
+   ```
+2. Copy the environment file and configure your parameters:
+   ```bash
+   cp .env.example .env
+   ```
+   Update at least `APP_KEY` (via `php artisan key:generate`), `APP_URL`, the MySQL settings (`DB_*`), and any driver-specific values (cache, queue, broadcast, ...).
+3. *(Optional)* Install front-end dependencies and compile assets:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Create the database, then run migrations and seeders:
+   ```bash
+   php artisan migrate --seed
+   ```
+5. Create at least one user (table `users`) for the HTTP Basic auth required by the `api/*` routes:
+   ```bash
+   php artisan tinker
+   >>> App\User::create(['name' => 'admin', 'email' => 'admin@example.test', 'password' => Hash::make('motdepasse')]);
+   ```
+
+#### Run
+```bash
+php artisan serve
+```
+The Web UI is available at `http://localhost:8000` with an invoice dashboard and refresh button (WebFormsApp equivalent).
+
+#### REST API (WebApiApp equivalent)
+All routes rely on HTTP Basic (`auth.basic`). JSON payloads accept PascalCase properties (`Numero`, `DateEmission`, …) just like the .NET API.
+
+| Method & Route | Description |
+| -------------- | ----------- |
+| `GET /api/clients` | List customers |
+| `GET /api/clients/{identifiant}` | Customer details |
+| `POST /api/clients` | Create customer |
+| `PUT /api/clients/{identifiant}` | Update customer |
+| `DELETE /api/clients/{identifiant}` | Delete customer |
+| `GET /api/produits` | List products |
+| `GET /api/produits/{reference}` | Product details |
+| `POST /api/produits` | Create product |
+| `PUT /api/produits/{reference}` | Update product |
+| `DELETE /api/produits/{reference}` | Delete product |
+| `GET /api/factures` | List invoices (customer + lines) |
+| `GET /api/factures/{numero}` | Invoice details |
+| `POST /api/factures` | Create invoice and its lines |
+| `PUT /api/factures/{numero}` | Replace invoice |
+| `DELETE /api/factures/{numero}` | Delete invoice |
+| `GET /api/factures/{numero}/details` | Invoice lines |
+| `GET /api/factures/{numero}/details/{reference}` | Specific line |
+| `POST /api/factures/{numero}/details` | Add line |
+| `PUT /api/factures/{numero}/details/{reference}` | Update line |
+| `DELETE /api/factures/{numero}/details/{reference}` | Remove line |
+
+#### Functional structure
+- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php`: Laravel 5.4 split (session/CSRF-protected web routes, stateless API with 60 req/min throttle, Artisan closures, broadcast channels).
+- `app/Providers/RouteServiceProvider` + `BroadcastServiceProvider`: load the additional route files and register realtime channels.
+- `app/Http/Kernel.php`: `web`/`api` stacks with `ValidatePostSize`, `TrimStrings`, `ConvertEmptyStringsToNull`, `SubstituteBindings`.
+- `app/Http/Controllers/Auth`: `Login/Register/Forgot/Reset` controllers wired to the 5.4 traits (authentication + reset notifications).
+- `app/Models`: domain entities (`Client`, `Produit`, `Facture`, `DetailFacture`) and `App\User` using `Notifiable`.
+- `resources/views`: refreshed authentication views (named routes, CSRF meta, responsive layout).
+- `resources/assets` + `webpack.mix.js`: Laravel Mix (Webpack) replacing Elixir/Gulp.
+- `database/migrations` & `database/seeds`: schema and sample data.
+
+#### Tests & tools
+- Quick syntax check:
+  ```bash
+  php -l app/Models/Client.php
+  ```
+- Test an endpoint:
+  ```bash
+  curl -u admin:motdepasse http://localhost:8000/api/factures
+  ```
+
+#### Notes
+- Invoice totals are recalculated after each modification (invoices and detail lines).
+- Controllers accept both PascalCase (from the .NET API) and snake_case payloads.
+- The `api` middleware applies the default 60 req/min throttle.
+- Migrations use InnoDB with foreign keys (`ON DELETE CASCADE` for lines).
+- Notification/broadcast plumbing (Pusher, Redis, …) is ready via `Notification` and `routes/channels.php`.
+
+## 2017-03-01 | 744833c
+
+### Billing Laravel 5.4
+Laravel 5.4 build identical to the 2017-09-19 commit. Requirements, installation steps, REST endpoints, structure, tests, and notes remain the same.
+
+## 2016-09-13 | 1bc043e
+
+### Billing Laravel 5.3
+Laravel 5.3 application (PHP >= 7.0.0) reproducing the billing features with MySQL.
+
+#### Prerequisites
+- PHP 7.0.x with `openssl`
+- Composer
+- MySQL 5.6+ (or compatible MariaDB)
+
+#### Installation
+1. `composer install`
+2. `cp .env.example .env` then configure `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and generate `APP_KEY` (`php artisan key:generate`).
+3. *(Optional)* Adjust other `.env` variables (cache, filesystems, queues, realtime/broadcast, notifications, etc.):
+   - `BROADCAST_DRIVER` (`null`, `log`, `redis`, `pusher`, ...)
+   - Credentials for `PUSHER_*`, `MEMCACHED_*`, `MAIL_*`, `AWS_*`, `MAILGUN_*`, `SES_*`, `STRIPE_SECRET`, ...
+4. `php artisan migrate --seed`
+5. Create an HTTP Basic user via `php artisan tinker` (same command as above).
+
+#### Run
+```bash
+php artisan serve
+```
+Web UI: `http://localhost:8000` (invoice table + refresh button).
+
+#### REST API
+Same set of routes and descriptions as the 5.4 release.
+
+#### Functional structure
+- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php`: Laravel 5.3 routing split (web sessions/CSRF, stateless throttled API, Artisan closures, broadcast channels).
+- `app/Providers/RouteServiceProvider` + `BroadcastServiceProvider`: auto-load new route files and register channels.
+- `app/Http/Kernel.php`: middleware stacks include `ValidatePostSize`, `TrimStrings`, `SubstituteBindings`.
+- `app/Http/Controllers/Auth`: `Login/Register/Forgot/Reset` controllers using 5.3 traits (`AuthenticatesUsers`, `RegistersUsers`, `SendsPasswordResetEmails`, `ResetsPasswords`).
+- `app/Models`: business entities plus `App\User` marked `Notifiable`.
+- `app/Services/DtoMapper`: DTO/domain transformations.
+- `resources/views/factures/index.blade.php`: Blade view equivalent to `Default.aspx`.
+- `database/migrations` & `database/seeds`: schema and sample data.
+
+#### Tests & tools
+Identical syntax check and curl example as above.
+
+#### Notes
+Invoice totals recalculated each time; controllers accept PascalCase or snake_case; API throttle at 60 req/min; InnoDB with cascading deletes; notification/broadcast pipeline ready.
+
+## 2016-02-15 | 1afb2d4
+
+### Billing Laravel 5.2
+Laravel 5.2 application (PHP >= 7.0.0) covering the REST API and invoice dashboard.
+
+#### Prerequisites
+- PHP 7.0.x with `openssl`
+- Composer
+- MySQL 5.6+ (or compatible MariaDB)
+
+#### Installation
+1. `composer install`
+2. `cp .env.example .env` then define `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and generate `APP_KEY` (`php artisan key:generate`).
+3. *(Optional)* Tune `.env` for cache, queue, realtime broadcast, mail, AWS, Redis, etc.
+4. `php artisan migrate --seed`
+5. Create an HTTP Basic user via `php artisan tinker` (same command as above).
+
+#### Run
+```bash
+php artisan serve
+```
+
+#### REST API / Structure / Tests / Notes
+Same endpoints, structure (Eloquent models, `app/Http/Controllers/Api`, DTO mapping, Blade view, migrations, seeds), syntax check, curl sample, recalculation rules, PascalCase vs snake_case support, API throttling, and InnoDB cascading deletes as the 5.3 release.
+
+## 2015-09-16 | 3d5f1d1
+
+### Billing Laravel 5.1 LTS
+Laravel 5.1 LTS port (PHP >= 5.5.9) of the billing REST API and WebForms-style UI.
+
+- Installation identical to later versions but targeting Laravel 5.1 requirements (PHP 5.5.9+).
+- REST endpoints, structure (models, API controllers, Blade view, migrations, seeds), tests, and notes match the 5.2 release.
+
+## 2015-03-10 | 50a787f
+
+### Billing Laravel 5.0
+Initial Laravel 5.0 implementation (PHP 5.6) providing the REST API and invoice dashboard.
+
+- Follow the same installation steps (composer install, `.env`, `php artisan key:generate`, migrations, seed, create Basic-auth user).
+- REST endpoints, structure, tests, and notes remain identical to the later releases.
