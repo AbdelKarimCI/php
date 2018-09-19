@@ -4,7 +4,16 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 
 ## Chronologie
 
-### 2018-03-20 | HEAD
+### 2018-09-19 | HEAD
+- Message : Passage a Laravel 5.7 + verification d'e-mail
+- Contexte (extrait du README) : Application Laravel 5.7 (framework 5.7.3, Mix 2.1.x, Axios 0.18, Vue 2.5.17).
+- Points cles du README :
+  - Verification d'adresse e-mail (`MustVerifyEmail`) avec routes signees (`signed`) et middleware `verified`.
+  - `fideloper/proxy` 4.x, scripts Composer `@php ... --ansi`, dependances front alignees sur Laravel Mix 2.1.x.
+  - Migration `email_verified_at` et modele `User` caste en `datetime`.
+  - Documentation mise a jour (install, tests, notes).
+
+### 2018-03-20 | 5.5-lts
 - Message : Mise a jour Laravel 5.5 (LTS) + PHP 7.2
 - Contexte (extrait du README) : Application Laravel 5.5 LTS (compatible PHP >= 7.2.0) qui reproduit les projets .NET `WebApiApp` et `WebFormsApp` (framework 5.5.39, Mix 1.x, PHP 7.2).
 - Points cles du README :
@@ -72,4 +81,3 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
   - Node.js / NPM (Laravel Mix)
   - MySQL 5.6+ (ou MariaDB compatible)
   - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
-

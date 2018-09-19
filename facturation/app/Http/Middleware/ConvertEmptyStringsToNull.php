@@ -1,7 +1,10 @@
-<?php namespace App\Http\Middleware;
+<?php
 
-use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull as BaseMiddleware;
+namespace App\Http\Middleware;
 
-class ConvertEmptyStringsToNull extends BaseMiddleware {
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull as Middleware;
 
+class ConvertEmptyStringsToNull extends Middleware
+{
+    //
 }

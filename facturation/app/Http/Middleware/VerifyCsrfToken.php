@@ -1,9 +1,11 @@
-<?php namespace App\Http\Middleware;
+<?php
 
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as BaseVerifier;
+namespace App\Http\Middleware;
 
-class VerifyCsrfToken extends BaseVerifier {
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken as Middleware;
 
+class VerifyCsrfToken extends Middleware
+{
 	/**
 	 * The URIs that should be excluded from CSRF verification.
 	 *
@@ -12,5 +14,4 @@ class VerifyCsrfToken extends BaseVerifier {
 	protected $except = [
 		//
 	];
-
 }

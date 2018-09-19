@@ -1,17 +1,17 @@
-## Facturation Laravel 5.5 LTS
+## Facturation Laravel 5.7
 
-Application Laravel 5.5 LTS (compatible PHP >= 7.2.0) qui reproduit les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) avec MySQL. framework 5.5.39, PHP 7.2.x, Mix 1.x.
+Application Laravel 5.7 (compatible PHP >= 7.2.0) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette montee de version s'aligne sur : framework 5.7.3, PHP 7.2.x, Laravel Mix 2.1.x, Axios 0.18, Vue 2.5.17.
 
 ### Nouveautes clefs
-- API Resources (`app/Http/Resources/*`) pour serialiser les reponses JSON tout en conservant le format historique via `JsonResource::withoutWrapping()`.
-- Middleware `TrustProxies` (fideloper/proxy 3.3.*) et ordre de priorite des middleware conforme a Laravel 5.5.
-- Exigence PHP 7.2 dans Composer (`config.platform.php = 7.2.0`).
-- Scripts Composer modernises (`@php ...`, `package:discover`) sans `artisan optimize`, supprime depuis Laravel 5.5.
+- Verification d'adresse e-mail native (`MustVerifyEmail`) avec routes signees et throttling (`VerificationController`, middleware `verified`).
+- Alias middleware enrichis (`signed`, `verified`) et `fideloper/proxy` 4.x pour une meilleure prise en charge des reverse-proxy.
+- Scripts Composer modernises (`@php artisan package:discover --ansi`) et dependances front alignees sur Laravel Mix 2.1.x.
+- Migration ajoutant `email_verified_at` et modele `User` caste en `datetime` pour conserver l'historique des validations.
 
 ### Prerequis
 - PHP 7.2.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
 - Composer 1.x
-- Node.js 8/9 + NPM (Laravel Mix 1.x)
+- Node.js 8/10 + NPM (Laravel Mix 2.1.x)
 - MySQL 5.6+ (ou MariaDB compatible)
 
 ### Installation
@@ -23,16 +23,17 @@ Application Laravel 5.5 LTS (compatible PHP >= 7.2.0) qui reproduit les fonction
    ```bash
    cp .env.example .env
    ```
-   Mettre a jour au minimum `APP_KEY` (`php artisan key:generate`), `APP_URL`, la configuration MySQL (`DB_*`) ainsi que les drivers eventuels (cache, queue, broadcast).
+   Mettre a jour `APP_KEY` (`php artisan key:generate`), `APP_URL`, la configuration MySQL (`DB_*`) et, si besoin, les pilotes cache/queue/broadcast.
 3. (Optionnel) Installer les dependances front-end et compiler les assets :
    ```bash
    npm install
    npm run dev
    ```
-4. Creer la base de donnees puis executer migrations et jeux d'essai :
+4. Creer la base puis executer migrations et jeux d'essai :
    ```bash
    php artisan migrate --seed
    ```
+   Pour une base existante, ajoutez la colonne `email_verified_at` via `php artisan migrate`.
 5. Creer un utilisateur (table `users`) pour l'authentification HTTP Basic des routes `api/*` :
    ```bash
    php artisan tinker
@@ -43,10 +44,10 @@ Application Laravel 5.5 LTS (compatible PHP >= 7.2.0) qui reproduit les fonction
 ```bash
 php artisan serve
 ```
-Interface web disponible via `http://localhost:8000` : tableau des factures avec actualisation (equivalent `WebFormsApp`).
+Interface web : `http://localhost:8000` (liste des factures) et tableau de bord `/home` protege par `auth` + `verified`.
 
 ### API REST (equivalent `WebApiApp`)
-Toutes les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase (`Numero`, `DateEmission`, ...) grace aux API Resources qui projettent les memes cles qu'historiquement.
+Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase grace aux API Resources (`JsonResource::withoutWrapping()`).
 
 | Methode & Route | Description |
 | --------------- | ----------- |
@@ -72,17 +73,16 @@ Toutes les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads 
 | `DELETE /api/factures/{numero}/details/{reference}` | Suppression d'une ligne |
 
 ### Structure fonctionnelle
-- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : separation web/API/console/broadcast 5.5 (sessions + CSRF cote web, API stateless throttle 60 req/min, closures Artisan).
-- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` encapsulent la serialisation et simplifient les controleurs.
-- `app/Providers/AppServiceProvider` : configuration `Schema::defaultStringLength(191)` (MySQL < 5.7) et `JsonResource::withoutWrapping()` pour conserver le format historique.
-- `app/Http/Kernel.php` : middleware globaux modernises (`TrustProxies`, `ValidatePostSize`, `TrimStrings`, `ConvertEmptyStringsToNull`) et priorisation officielle de Laravel 5.5.
-- `app/Services/DtoMapper` : conserve les conversions d'entree (normalisation PascalCase/snake_case, parsing `Carbon`) pour assurer la compatibilite ascendante.
-- `resources/views` : gabarits Blade pour l'espace public/connexion relies aux routes nommees.
-- `resources/assets` + `webpack.mix.js` : Laravel Mix 1.x (webpack 3) pour les assets.
-- `database/migrations` & `database/seeds` : schema et donnees de demonstration MySQL/InnoDB (cle etrangere, cascade).
+- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage web/API/console/broadcast (sessions, CSRF, throttling 60 req/min, commandes Artisan).
+- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` garantissent la compatibilite JSON historique.
+- `app/Providers/RouteServiceProvider` : constante `HOME`, enregistrement des routes signees/verifiees.
+- `app/Http/Kernel` : alias `signed`/`verified`, middleware globaux (`TrustProxies`, `TrimStrings`, `ConvertEmptyStringsToNull`).
+- `app/User` : implemente `MustVerifyEmail`, cast `email_verified_at` et notifications via `Notifiable`.
+- `resources/views` : layout principal modernise (`@guest`, `@csrf`) et ecran `auth/verify.blade.php`.
+- `database/migrations` : schema InnoDB + migration pour la colonne `email_verified_at`.
 
 ### Tests et verifications
-- Lancer les tests PHPUnit (PHP >= 7.2) :
+- Lancer PHPUnit :
   ```bash
   ./vendor/bin/phpunit
   ```
@@ -90,14 +90,14 @@ Toutes les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads 
   ```bash
   curl -u admin:motdepasse http://localhost:8000/api/factures
   ```
-- Validation rapide d'un fichier :
+- Validation rapide :
   ```bash
   php -l app/Models/Facture.php
   ```
 
 ### Notes
-- Les totaux de factures sont recalcules apres chaque modification (facture ou detail).
-- Les controleurs acceptent indifferemment PascalCase ou snake_case grace a `DtoMapper::normalizePayload`.
-- La configuration Composer pour le runtime en PHP 7.2.
-- Les proxies (Heroku, Nginx en frontal, load balancer) sont correctement detectes via `TrustProxies`.
-- Les notifications/broadcast restent disponibles via `Notification` et `routes/channels.php`.
+- Les totaux de facture sont recalcules apres chaque modification (facture ou detail).
+- Les controleurs acceptent PascalCase ou snake_case via `DtoMapper::normalizePayload`.
+- Composer definie la plateforme PHP 7.2.
+- Les reverse-proxy (Heroku, Nginx, load balancers) sont geres via `TrustProxies` 4.x.
+- Si l'e-mail n'est pas verifie, l'acces a `/home` est bloque jusqu'a validation ; l'API REST HTTP Basic reste disponible pour compatibilite.

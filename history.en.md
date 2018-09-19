@@ -2,7 +2,18 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
-## 2018-03-20 | HEAD
+## 2018-09-19 | HEAD
+
+### Billing Laravel 5.7 (email verification)
+Laravel 5.7 refresh (framework 5.7.3, PHP 7.2.x, Laravel Mix 2.1.x, Axios 0.18, Vue 2.5.17).
+
+#### Highlights
+- Built-in email verification (`MustVerifyEmail`) with signed routes, throttling, and the `verified` middleware.
+- Updated middleware aliases (`signed`, `verified`), `fideloper/proxy` 4.x, Composer scripts `@php ... --ansi`, and modernised front-end stack.
+- New migration for `email_verified_at` plus the `User` model casts the timestamp to `datetime`.
+- README updated with installation/testing notes (PHPUnit, curl, Mix workflows).
+
+## 2018-03-20 | 5.5-lts
 
 ### Billing Laravel 5.5 (PHP 7.2 refresh)
 Laravel 5.5 LTS upgrade (framework 5.5.39, PHP 7.2.x, Laravel Mix 1.x, Composer 1.x).

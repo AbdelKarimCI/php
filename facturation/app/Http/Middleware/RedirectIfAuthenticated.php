@@ -1,10 +1,13 @@
-<?php namespace App\Http\Middleware;
+<?php
 
+namespace App\Http\Middleware;
+
+use App\Providers\RouteServiceProvider;
 use Closure;
 use Illuminate\Support\Facades\Auth;
 
-class RedirectIfAuthenticated {
-
+class RedirectIfAuthenticated
+{
 	/**
 	 * Handle an incoming request.
 	 *
@@ -17,10 +20,9 @@ class RedirectIfAuthenticated {
 	{
 		if (Auth::guard($guard)->check())
 		{
-			return redirect('/home');
+			return redirect(RouteServiceProvider::HOME);
 		}
 
 		return $next($request);
 	}
-
 }
