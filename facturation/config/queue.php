@@ -16,7 +16,7 @@ return [
 	|
 	*/
 
-	'default' => env('QUEUE_CONNECTION', env('QUEUE_DRIVER', 'sync')),
+	'default' => env('QUEUE_CONNECTION', 'sync'),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -40,6 +40,7 @@ return [
 			'table' => 'jobs',
 			'queue' => 'default',
 			'retry_after' => 90,
+			'block_for' => null,
 		],
 
 		'beanstalkd' => [

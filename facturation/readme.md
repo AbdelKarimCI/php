@@ -1,17 +1,18 @@
-## Facturation Laravel 5.7
+## Facturation Laravel 5.8
 
-Application Laravel 5.7 (compatible PHP >= 7.2.0) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette montee de version s'aligne sur : framework 5.7.3, PHP 7.2.x, Laravel Mix 2.1.x, Axios 0.18, Vue 2.5.17.
+Application Laravel 5.8 (compatible PHP >= 7.3.0) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette montee de version s'appuie sur les composants : framework 5.8.*, PHP 7.3.x, Laravel Mix 4.0, Axios 0.18.1, Vue 2.6.10.
 
 ### Nouveautes clefs
-- Verification d'adresse e-mail native (`MustVerifyEmail`) avec routes signees et throttling (`VerificationController`, middleware `verified`).
-- Alias middleware enrichis (`signed`, `verified`) et `fideloper/proxy` 4.x pour une meilleure prise en charge des reverse-proxy.
-- Scripts Composer modernises (`@php artisan package:discover --ansi`) et dependances front alignees sur Laravel Mix 2.1.x.
-- Migration ajoutant `email_verified_at` et modele `User` caste en `datetime` pour conserver l'historique des validations.
+- Journalisation centralisee (`LOG_CHANNEL=stack`) via le nouveau fichier `config/logging.php`, avec support Slack / Papertrail et niveaux par environnement (`LOG_LEVEL`).
+- Confirmation de mot de passe (`ConfirmPasswordController`, vue `auth/passwords/confirm.blade.php`) et routes automatiques pour les actions sensibles.
+- Configuration Redis et cache mise a jour (`Str::slug` pour les prefix, client phpredis/sij) + fichiers `database.php`, `filesystems.php`, `queue.php`, `session.php` aligns sur Laravel 5.8 (support des URL DATABASE_URL, same_site des cookies, liens `storage:link`).
+- Ajout du package `beyondcode/laravel-dump-server` et de `laravel-mix` 4.x avec dependances (sass, resolve-url-loader) pour un build front.
+- Variables d'environnement modernisees (`LOG_CHANNEL`, `AWS_ACCESS_KEY_ID`, `PUSHER_APP_*`, etc.) et support des notifications mailers/services actualises (`config/services.php`).
 
 ### Prerequis
-- PHP 7.2.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
+- PHP 7.3.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
 - Composer 1.x
-- Node.js 8/10 + NPM (Laravel Mix 2.1.x)
+- Node.js 10+ / NPM (Laravel Mix 4.x)
 - MySQL 5.6+ (ou MariaDB compatible)
 
 ### Installation
@@ -33,7 +34,11 @@ Application Laravel 5.7 (compatible PHP >= 7.2.0) reproduisant les projets .NET 
    ```bash
    php artisan migrate --seed
    ```
-   Pour une base existante, ajoutez la colonne `email_verified_at` via `php artisan migrate`.
+   Pour une base existante, lancer les migrations afin d'ajouter la colonne `email_verified_at` et les eventuelles mises a jour de schema.
+6. (Si vous servez des fichiers publics) creer le lien symbolique storage :
+   ```bash
+   php artisan storage:link
+   ```
 5. Creer un utilisateur (table `users`) pour l'authentification HTTP Basic des routes `api/*` :
    ```bash
    php artisan tinker
@@ -78,11 +83,12 @@ Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON ac
 - `app/Providers/RouteServiceProvider` : constante `HOME`, enregistrement des routes signees/verifiees.
 - `app/Http/Kernel` : alias `signed`/`verified`, middleware globaux (`TrustProxies`, `TrimStrings`, `ConvertEmptyStringsToNull`).
 - `app/User` : implemente `MustVerifyEmail`, cast `email_verified_at` et notifications via `Notifiable`.
-- `resources/views` : layout principal modernise (`@guest`, `@csrf`) et ecran `auth/verify.blade.php`.
-- `database/migrations` : schema InnoDB + migration pour la colonne `email_verified_at`.
+- `resources/views` : layout principal modernise (`@guest`, `@csrf`) + vues `auth/verify.blade.php` et `auth/passwords/confirm.blade.php`.
+- `config/*` : logging, cache/session, filesystems, services et database rafraichis pour Laravel 5.8.
+- `database/migrations` : schema InnoDB + migration pour la colonne `email_verified_at` et compatibilite MySQL 5.7+ (utf8mb4).
 
 ### Tests et verifications
-- Lancer PHPUnit :
+- Lancer PHPUnit (version 7.5) :
   ```bash
   ./vendor/bin/phpunit
   ```
@@ -98,6 +104,7 @@ Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON ac
 ### Notes
 - Les totaux de facture sont recalcules apres chaque modification (facture ou detail).
 - Les controleurs acceptent PascalCase ou snake_case via `DtoMapper::normalizePayload`.
-- Composer definie la plateforme PHP 7.2.
+- Composer definie la plateforme PHP 7.3 afin d'assurer la coherence de l'environnement.
 - Les reverse-proxy (Heroku, Nginx, load balancers) sont geres via `TrustProxies` 4.x.
 - Si l'e-mail n'est pas verifie, l'acces a `/home` est bloque jusqu'a validation ; l'API REST HTTP Basic reste disponible pour compatibilite.
+- `LOG_CHANNEL` et `LOG_LEVEL` controlent les sorties Monolog (Stack, Slack, Papertrail) et `phpunit.xml` force le canal `stack` en mode test.

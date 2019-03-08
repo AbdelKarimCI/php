@@ -8,20 +8,20 @@
   "license": "MIT",
   "type": "project",
   "require": {
-    "php": "^7.2",
-    "fideloper/proxy": "4.0.*",
-    "laravel/framework": "5.7.3",
-    "laravel/tinker": "1.0.*"
+    "php": "^7.3",
+    "fideloper/proxy": "^4.0",
+    "laravel/framework": "5.8.*",
+    "laravel/tinker": "^1.0"
   },
   "require-dev": {
-    "filp/whoops": "~2.0",
-    "fzaninotto/faker": "~1.6",
-    "mockery/mockery": "~1.0",
-    "nunomaduro/collision": "~1.1",
-    "phpunit/phpunit": "~6.0",
-    "phpspec/phpspec": "~3.0",
-    "symfony/css-selector": "3.3.*",
-    "symfony/dom-crawler": "3.3.*"
+    "beyondcode/laravel-dump-server": "^1.2",
+    "filp/whoops": "^2.3",
+    "fzaninotto/faker": "^1.8",
+    "mockery/mockery": "^1.2",
+    "nunomaduro/collision": "^2.0",
+    "phpunit/phpunit": "^7.5",
+    "symfony/css-selector": "^4.2",
+    "symfony/dom-crawler": "^4.2"
   },
   "autoload": {
     "classmap": [
@@ -53,7 +53,7 @@
     "optimize-autoloader": true,
     "sort-packages": true,
     "platform": {
-      "php": "7.2.0"
+      "php": "7.3.0"
     }
   }
 }

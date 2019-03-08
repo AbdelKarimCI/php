@@ -22,5 +22,6 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="MAIL_DRIVER" value="array"/>
+        <env name="LOG_CHANNEL" value="stack"/>
     </php>
 </phpunit>

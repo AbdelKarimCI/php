@@ -2,6 +2,17 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+## 2019-03-07 | HEAD
+
+### Billing Laravel 5.8 (PHP 7.3 refresh)
+Laravel 5.8 upgrade (framework 5.8.*, PHP 7.3.x, Laravel Mix 4.0, Axios 0.18.1, Vue 2.6.10).
+
+#### Highlights
+- New `config/logging.php` enabling stack channels, Slack/Papertrail integration, and environment-driven `LOG_CHANNEL` / `LOG_LEVEL` (PHPUnit forces stack).
+- Updated infrastructure configuration (cache/session, database, filesystems, queue) with Redis prefixes via `Str`, same_site cookies, storage links, and DATABASE_URL support.
+- Password confirmation flow (`password.confirm` routes, view, validation min 8) alongside existing email verification.
+- Modernised dependencies: PHP 7.3 platform, Mix 4 + sass toolchain, beyondcode dump-server, refreshed `.env.example` (AWS_ACCESS_KEY_ID, PUSHER_APP_*).
+
 ## 2018-09-19 | HEAD
 
 ### Billing Laravel 5.7 (email verification)

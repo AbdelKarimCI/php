@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
-});
+})->name('api.user');
 
 Route::middleware('auth.basic')->group(function () {
     Route::get('clients', 'Api\ClientController@index');

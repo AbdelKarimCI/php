@@ -4,7 +4,16 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 
 ## Chronologie
 
-### 2018-09-19 | HEAD
+### 2019-03-07 | HEAD
+- Message : Passage a Laravel 5.8 + PHP 7.3
+- Contexte (extrait du README) : Application Laravel 5.8 (framework 5.8.*, Mix 4, Axios 0.18.1, Vue 2.6.10).
+- Points cles du README :
+  - Nouveau fichier `config/logging.php`, support `LOG_CHANNEL`/`LOG_LEVEL`, canaux Slack et Papertrail.
+  - Mise a jour des configs cache/session/filesystems/database/queue (prefix Redis via `Str`, option same_site, liens `storage:link`).
+  - Confirmation du mot de passe (`password.confirm`) et vue dediee, validator min 8, `Auth::routes` conserve la verification e-mail.
+  - Dependances actualisees (PHP 7.3, Mix 4, Vue 2.6, dump-server) et `.env.example` modernise (AWS_ACCESS_KEY_ID, PUSHER_APP_*).
+
+### 2018-09-19 | 5.7
 - Message : Passage a Laravel 5.7 + verification d'e-mail
 - Contexte (extrait du README) : Application Laravel 5.7 (framework 5.7.3, Mix 2.1.x, Axios 0.18, Vue 2.5.17).
 - Points cles du README :

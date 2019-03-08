@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Str;
+
 return [
 
 	/*
@@ -70,7 +72,7 @@ return [
 	|
 	*/
 
-	'connection' => env('SESSION_CONNECTION', null),
+	'connection' => env('SESSION_CONNECTION'),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -109,7 +111,7 @@ return [
 	|
 	*/
 
-	'cookie' => env('SESSION_COOKIE', str_slug(env('APP_NAME', 'laravel'), '_').'_session'),
+	'cookie' => env('SESSION_COOKIE', Str::slug(env('APP_NAME', 'laravel'), '_').'_session'),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -148,7 +150,7 @@ return [
 	|
 	*/
 
-	'secure' => env('SESSION_SECURE_COOKIE', false),
+	'secure' => env('SESSION_SECURE_COOKIE'),
 
 	/*
 	|--------------------------------------------------------------------------
@@ -162,5 +164,7 @@ return [
 	*/
 
 	'http_only' => true,
+
+	'same_site' => null,
 
 ];
