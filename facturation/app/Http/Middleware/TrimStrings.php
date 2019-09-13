@@ -2,13 +2,12 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Http\Middleware\TrimStrings as BaseTrimStrings;
+use Illuminate\Foundation\Http\Middleware\TrimStrings as Middleware;
 
-class TrimStrings extends BaseTrimStrings
+class TrimStrings extends Middleware
 {
     protected $except = [
         'password',
         'password_confirmation',
-        'current_password',
     ];
 }

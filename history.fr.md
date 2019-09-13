@@ -1,8 +1,17 @@
-# Historique du d├®p├┤t
+# Historique du dépôt
 
-Ce document pr├®sente les principaux commits du d├®p├┤t php.
+Ce document présente les principaux commits du dépôt php.
 
 ## Chronologie
+
+### 2019-09-13 | 6.0-lts
+- Message : Passage a Laravel 6.0 LTS + PHP >= 7.2
+- Contexte (extrait du README) : Application Laravel 6.0 (SemVer LTS, Mix 4.0, Axios 0.19, Vue 2.6.10) reproduisant les projets .NET `WebApiApp` et `WebFormsApp`.
+- Points cles du README :
+  - Migration du coeur vers `laravel/framework ^6.0`, `nunomaduro/collision ^3.0`, `phpunit ^8.0`, retrait de `beyondcode/laravel-dump-server`, scripts Composer `--ansi` et meta `extra.laravel`.
+  - Configurations actualisees (`asset_url`, cache DynamoDB, session `same_site`, mail `MAIL_LOG_CHANNEL`, suppression de `config/compile.php`), `.env.example` ajuste (`smtp.mailtrap.io`).
+  - Infrastructure modernisee : middleware `CheckForMaintenanceMode`, `Kernel` reordonne (`cache.headers`, priorite `AuthenticateSession`), `.htaccess` gerant l'entete Authorization, `VerifyCsrfToken` publie le cookie XSRF.
+  - Tests et seeds : bootstrap PHPUnit dedie (`tests/bootstrap.php`), factories/doctrine reactives (`database/factories/UserFactory.php`), seeders en appels classes avec suspension des clefs et `composer.json` sans `platform`.
 
 ### 2019-03-07 | HEAD
 - Message : Passage a Laravel 5.8 + PHP 7.3
@@ -34,7 +43,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2017-09-19 | 02cd66d
 - Message : Migration vers Laravel 5.5 (LTS)
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)
@@ -44,7 +53,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2017-03-01 | 744833c
 - Message : Migration Laravel 5.4
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)
@@ -54,7 +63,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2016-09-13 | 1bc043e
 - Message : Passer ├á Laravel 5.3
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)
@@ -64,7 +73,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2016-02-15 | 1afb2d4
 - Message : Passer ├á Laravel 5.2
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)
@@ -74,7 +83,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2015-09-16 | 3d5f1d1
 - Message : Passer ├á Laravel 5.1 (LTS)
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)
@@ -84,7 +93,7 @@ Ce document pr├®sente les principaux commits du d├®p├┤t php.
 ### 2015-03-10 | 50a787f
 - Message : Facturation Laravel 5.0
 - Contexte (extrait du README) : Application Laravel 5.4 (compatible PHP >= 7.1.0) reproduisant les fonctionnalites des projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) en s'appuyant sur MySQL.
-- Points cl├®s du README :
+- Points clés du README :
   - PHP 7.1.x avec l'extension `openssl`
   - Composer
   - Node.js / NPM (Laravel Mix)

@@ -4,6 +4,15 @@
 
 ## التسلسل الزمني
 
+### 2019-09-13 | 6.0-lts
+- الرسالة: الترقية إلى Laravel 6.0 LTS مع دعم PHP >= 7.2.
+- السياق (من README): تطبيق Laravel 6.0 (إصدار LTS، Mix 4.0، Axios 0.19، Vue 2.6.10) يعيد بناء WebApiApp و WebFormsApp على MySQL.
+- أبرز النقاط من README:
+  - تحديث الحزم الأساسية (`laravel/framework ^6.0`، `nunomaduro/collision ^3.0`، `phpunit/phpunit ^8.0`)، إزالة `beyondcode/laravel-dump-server` وإضافة بيانات Composer الجديدة.
+  - تحديث ملفات الإعداد (`asset_url`، تخزين DynamoDB، خيار same_site، قناة سجل البريد `MAIL_LOG_CHANNEL`، تعديل `.env.example`، حذف `config/compile.php`).
+  - تحسينات طبقة HTTP: وسيط `CheckForMaintenanceMode` الجديد، ترتيب `Kernel` (القيود `cache.headers` وأولوية `AuthenticateSession`)، تحديث `.htaccess`، وضبط `VerifyCsrfToken` لملف XSRF.
+  - تحسينات الاختبارات والبيانات: bootstrap خاص بـ PHPUnit (`tests/bootstrap.php`)، استرجاع `database/factories/UserFactory.php`، واستخدام مهيئات تعتمد على الفئات وتوقف القيود مؤقتاً أثناء التمهيد.
+
 ### 2019-03-07 | HEAD
 - الرسالة: الترقية إلى Laravel 5.8 مع دعم PHP 7.3.
 - السياق (من README): تطبيق Laravel 5.8 (إصدار 5.8.*, Mix 4، Axios 0.18.1، Vue 2.6.10).
@@ -17,9 +26,9 @@
 - الرسالة: الترقية إلى Laravel 5.7 مع تفعيل التحقق من البريد الإلكتروني.
 - السياق (من README): تطبيق Laravel 5.7 (الإصدار 5.7.3، Mix 2.1.x، Axios 0.18، Vue 2.5.17).
 - أبرز النقاط من README:
-  - تفعيل التحقق من البريد الإلكتروني (MustVerifyEmail) مع الروابط الموقعة (signed) والوسيط erified.
-  - استخدام ideloper/proxy 4.x، وأوامر Composer الحديثة @php ... --ansi، وتحديث الحزمة الأمامية إلى Mix 2.1.x.
-  - إضافة ترحيل mail_verified_at وضبط النموذج User ليحوّل القيمة إلى نوع datetime.
+  - تفعيل التحقق من البريد الإلكتروني (MustVerifyEmail) مع الروابط الموقعة (signed) والوسيط verified.
+  - استخدام fideloper/proxy 4.x، وأوامر Composer الحديثة @php ... --ansi، وتحديث الحزمة الأمامية إلى Mix 2.1.x.
+  - إضافة ترحيل email_verified_at وضبط النموذج User ليحوّل القيمة إلى نوع datetime.
   - تحديث الوثائق الخاصة بالتثبيت والاختبارات والملاحظات.
 
 ### 2018-03-20 | 5.5-lts
@@ -28,7 +37,7 @@
 - أبرز النقاط من README:
   - استخدام موارد JSON (JsonResource::withoutWrapping()) للحفاظ على شكل الاستجابات التاريخي.
   - تفعيل وسيط TrustProxies وتحديث أولويات الوسطاء وأوامر Composer لتتوافق مع Laravel 5.5.
-  - فرض منصة PHP 7.2 في composer.json وإزالة أوامر rtisan optimize.
+  - فرض منصة PHP 7.2 في composer.json وإزالة أوامر artisan optimize.
   - تحديث الوثائق الخاصة بالتثبيت والاختبارات والملاحظات.
 
 ### 2017-09-19 | 02cd66d
@@ -39,7 +48,7 @@
   - Composer.
   - Node.js / NPM (Laravel Mix).
   - MySQL 5.6+ أو MariaDB.
-  - تقسيم ملفات التوجيه (web.php, pi.php, console.php, channels.php) وفق هيكل Laravel 5.4.
+  - تقسيم ملفات التوجيه (web.php, api.php, console.php, channels.php) وفق هيكل Laravel 5.4.
 
 ### 2017-03-01 | 744833c
 - الرسالة: الترقية إلى Laravel 5.4.

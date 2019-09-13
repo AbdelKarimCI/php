@@ -1,10 +1,12 @@
-<?php namespace Tests\Feature;
+<?php
+
+namespace Tests\Feature;
 
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    public function testBasicExample()
+    public function testBasicExample(): void
     {
         $response = $this->get('/');
 

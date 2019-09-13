@@ -2,6 +2,18 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+## 2019-09-13 | HEAD
+
+### Billing Laravel 6.0 LTS (PHP >= 7.2)
+Laravel 6.0 LTS upgrade (framework 6.0.x, PHP >= 7.2, Laravel Mix 4.0, Axios 0.19, Vue 2.6.10) mirroring the .NET `WebApiApp` and `WebFormsApp` projects.
+
+#### Highlights
+- Core dependencies bumped to `laravel/framework ^6.0`, `nunomaduro/collision ^3.0`, `phpunit/phpunit ^8.0` with Composer metadata (`extra.laravel`) and removal of `beyondcode/laravel-dump-server`.
+- Configuration refresh: `asset_url`, optional DynamoDB cache store, session `same_site`, mail log channel support, updated `.env.example` (`smtp.mailtrap.io`, `MAIL_LOG_CHANNEL`), `config/compile.php` removed.
+- HTTP stack updates: new `App\Http\Middleware\CheckForMaintenanceMode`, reordered `Kernel` (`cache.headers`, `AuthenticateSession` priority), `.htaccess` forwarding Authorization headers, `VerifyCsrfToken` now sets the XSRF cookie.
+- Testing & data scaffolding: dedicated PHPUnit bootstrap (`tests/bootstrap.php` caching config/events), class-based seeders with FK toggles, restored `database/factories/UserFactory.php`, PSR-4 test namespace.
+- README notes the availability of Laravel 6 features (lazy collections, job middleware, anonymous Blade components) without further migration.
+
 ## 2019-03-07 | HEAD
 
 ### Billing Laravel 5.8 (PHP 7.3 refresh)

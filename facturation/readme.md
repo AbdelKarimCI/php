@@ -1,30 +1,31 @@
-## Facturation Laravel 5.8
+## Facturation Laravel 6.0 LTS
 
-Application Laravel 5.8 (compatible PHP >= 7.3.0) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette montee de version s'appuie sur les composants : framework 5.8.*, PHP 7.3.x, Laravel Mix 4.0, Axios 0.18.1, Vue 2.6.10.
+Application Laravel 6.0 (LTS, sortie 2019-09-03) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette iteration exploite les composants disponibles : framework 6.0.x, PHP >= 7.2, PHPUnit 8.x, Laravel Mix 4.0, Axios 0.19, Vue 2.6.10.
 
 ### Nouveautes clefs
-- Journalisation centralisee (`LOG_CHANNEL=stack`) via le nouveau fichier `config/logging.php`, avec support Slack / Papertrail et niveaux par environnement (`LOG_LEVEL`).
-- Confirmation de mot de passe (`ConfirmPasswordController`, vue `auth/passwords/confirm.blade.php`) et routes automatiques pour les actions sensibles.
-- Configuration Redis et cache mise a jour (`Str::slug` pour les prefix, client phpredis/sij) + fichiers `database.php`, `filesystems.php`, `queue.php`, `session.php` aligns sur Laravel 5.8 (support des URL DATABASE_URL, same_site des cookies, liens `storage:link`).
-- Ajout du package `beyondcode/laravel-dump-server` et de `laravel-mix` 4.x avec dependances (sass, resolve-url-loader) pour un build front.
-- Variables d'environnement modernisees (`LOG_CHANNEL`, `AWS_ACCESS_KEY_ID`, `PUSHER_APP_*`, etc.) et support des notifications mailers/services actualises (`config/services.php`).
+- **Coeur Laravel 6.0** : bascule sur le cycle SemVer LTS, mise a jour des dependances (`laravel/framework ^6.0`, `nunomaduro/collision ^3.0`, `phpunit/phpunit ^8.0`), suppression de `beyondcode/laravel-dump-server` et adoption des meta-donnees `extra.laravel`.
+- **Infrastructure HTTP** : nouveau middleware `App\Http\Middleware\CheckForMaintenanceMode`, `Kernel` reordonne (alias `cache.headers`, priorite `AuthenticateSession`), `.htaccess` modernise (Authorization header) et scripts front (NPM) enrichis (`watch-poll`, build silencieux).
+- **Configuration & environnement** : fichiers `config` (`asset_url`, DynamoDB pour le cache, session `same_site`, mail avec canal de log, suppression de `config/compile.php`), `.env.example` ajuste (`smtp.mailtrap.io`, `MAIL_LOG_CHANNEL`).
+- **Tests & factories** : `database/factories/UserFactory.php` restitue, seeders en appels classes, bootstrap PHPUnit dedie (`tests/bootstrap.php`) et base de tests PSR-4 (namespace `Tests`, PHP 7.2 type hints).
+- **Maintenance & proxies** : `VerifyCsrfToken` publie automatiquement le cookie XSRF, `CheckForMaintenanceMode` et `TrustProxies` assures la compatibilite reverse-proxy.
 
 ### Prerequis
-- PHP 7.3.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
-- Composer 1.x
+- PHP 7.2.x ou 7.3.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
+- Composer 1.9+
 - Node.js 10+ / NPM (Laravel Mix 4.x)
-- MySQL 5.6+ (ou MariaDB compatible)
+- MySQL 5.6+ (ou MariaDB equivalent)
 
 ### Installation
 1. Installer les dependances PHP :
    ```bash
    composer install
    ```
-2. Copier le fichier d'environnement puis definir vos parametres :
+2. Copier le fichier d'environnement et definir vos parametres :
    ```bash
    cp .env.example .env
+   php artisan key:generate
    ```
-   Mettre a jour `APP_KEY` (`php artisan key:generate`), `APP_URL`, la configuration MySQL (`DB_*`) et, si besoin, les pilotes cache/queue/broadcast.
+   Renseigner `APP_URL`, la configuration MySQL (`DB_*`) ainsi que les pilotes cache/queue/broadcast si necessaire.
 3. (Optionnel) Installer les dependances front-end et compiler les assets :
    ```bash
    npm install
@@ -34,12 +35,12 @@ Application Laravel 5.8 (compatible PHP >= 7.3.0) reproduisant les projets .NET 
    ```bash
    php artisan migrate --seed
    ```
-   Pour une base existante, lancer les migrations afin d'ajouter la colonne `email_verified_at` et les eventuelles mises a jour de schema.
-6. (Si vous servez des fichiers publics) creer le lien symbolique storage :
+   Sur une base existante, verifier la presence des colonnes ajoutees depuis Laravel 5.7 (`email_verified_at`, timestamps`, etc.).
+5. (Si necessaire) publier le lien vers les fichiers publics :
    ```bash
    php artisan storage:link
    ```
-5. Creer un utilisateur (table `users`) pour l'authentification HTTP Basic des routes `api/*` :
+6. Creer un utilisateur (table `users`) pour l'authentification HTTP Basic des routes `api/*` :
    ```bash
    php artisan tinker
    >>> App\User::create(['name' => 'admin', 'email' => 'admin@example.test', 'password' => Hash::make('motdepasse')]);
@@ -52,7 +53,7 @@ php artisan serve
 Interface web : `http://localhost:8000` (liste des factures) et tableau de bord `/home` protege par `auth` + `verified`.
 
 ### API REST (equivalent `WebApiApp`)
-Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase grace aux API Resources (`JsonResource::withoutWrapping()`).
+Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase via les API Resources (`JsonResource::withoutWrapping()`).
 
 | Methode & Route | Description |
 | --------------- | ----------- |
@@ -78,17 +79,16 @@ Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON ac
 | `DELETE /api/factures/{numero}/details/{reference}` | Suppression d'une ligne |
 
 ### Structure fonctionnelle
-- `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage web/API/console/broadcast (sessions, CSRF, throttling 60 req/min, commandes Artisan).
-- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` garantissent la compatibilite JSON historique.
-- `app/Providers/RouteServiceProvider` : constante `HOME`, enregistrement des routes signees/verifiees.
-- `app/Http/Kernel` : alias `signed`/`verified`, middleware globaux (`TrustProxies`, `TrimStrings`, `ConvertEmptyStringsToNull`).
-- `app/User` : implemente `MustVerifyEmail`, cast `email_verified_at` et notifications via `Notifiable`.
-- `resources/views` : layout principal modernise (`@guest`, `@csrf`) + vues `auth/verify.blade.php` et `auth/passwords/confirm.blade.php`.
-- `config/*` : logging, cache/session, filesystems, services et database rafraichis pour Laravel 5.8.
-- `database/migrations` : schema InnoDB + migration pour la colonne `email_verified_at` et compatibilite MySQL 5.7+ (utf8mb4).
+- `routes/*.php` : separation web/API/console/broadcast avec throttling `60,1`, sessions, CSRF et routes signees.
+- `app/Http/Kernel` : middleware globaux (`TrustProxies`, `CheckForMaintenanceMode`, `TrimStrings`, `ConvertEmptyStringsToNull`) et alias `cache.headers`, `verified`.
+- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` preservent le contrat JSON existant.
+- `app/User` : implemente `MustVerifyEmail`, cast `email_verified_at`, notifications via `Notifiable`.
+- `config/*` : fichiers remis a plat (cache DynamoDB optionnel, session `same_site`, mail `log_channel`, services Mailgun/Postmark/SES).
+- `database/seeds` : desactivation temporaire des clefs et appels classes (`Client/Produit/FactureTableSeeder`), factories centralisees.
+- `tests` : bootstrap dedie pour accelerer PHPUnit 8 (`config:cache`, `event:cache`) et classes PSR-4.
 
 ### Tests et verifications
-- Lancer PHPUnit (version 7.5) :
+- Lancer PHPUnit (version 8.x) :
   ```bash
   ./vendor/bin/phpunit
   ```
@@ -104,7 +104,7 @@ Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON ac
 ### Notes
 - Les totaux de facture sont recalcules apres chaque modification (facture ou detail).
 - Les controleurs acceptent PascalCase ou snake_case via `DtoMapper::normalizePayload`.
-- Composer definie la plateforme PHP 7.3 afin d'assurer la coherence de l'environnement.
-- Les reverse-proxy (Heroku, Nginx, load balancers) sont geres via `TrustProxies` 4.x.
-- Si l'e-mail n'est pas verifie, l'acces a `/home` est bloque jusqu'a validation ; l'API REST HTTP Basic reste disponible pour compatibilite.
-- `LOG_CHANNEL` et `LOG_LEVEL` controlent les sorties Monolog (Stack, Slack, Papertrail) et `phpunit.xml` force le canal `stack` en mode test.
+- `composer.json` suit desormais la plateforme native (PHP >= 7.2) et laisse la gestion de version a l'environnement.
+- `TrustProxies` (Fideloper 4.x) gere les reverse-proxy (Heroku, Nginx, load balancers).
+- Si l'e-mail n'est pas verifie, l'acces a `/home` reste bloque jusqu'a validation ; l'API REST HTTP Basic demeure disponible pour compatibilite.
+- Les developpeurs peuvent exploiter les nouveautes Laravel 6 (Collections paresseuses, middleware de jobs, composants Blade anonymes) sans migration supplementaire.
