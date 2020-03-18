@@ -1,46 +1,46 @@
-## Facturation Laravel 6.0 LTS
+## Facturation Laravel 7.0
 
-Application Laravel 6.0 (LTS, sortie 2019-09-03) reproduisant les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation des factures) sur MySQL. Cette iteration exploite les composants disponibles : framework 6.0.x, PHP >= 7.2, PHPUnit 8.x, Laravel Mix 4.0, Axios 0.19, Vue 2.6.10.
+Application Laravel 7 (sortie 2020-03-03) reproduisant les projets .NET `WebApiApp` (API REST sécurisée) et `WebFormsApp` (consultation des factures) sur MySQL. Cette montée de version exploite les briques publiées au 17 mars 2020 : framework 7.0.x, PHP >= 7.2.5, PHPUnit 8.5, Laravel Mix 5, Axios 0.19, Vue 2.6.11.
 
-### Nouveautes clefs
-- **Coeur Laravel 6.0** : bascule sur le cycle SemVer LTS, mise a jour des dependances (`laravel/framework ^6.0`, `nunomaduro/collision ^3.0`, `phpunit/phpunit ^8.0`), suppression de `beyondcode/laravel-dump-server` et adoption des meta-donnees `extra.laravel`.
-- **Infrastructure HTTP** : nouveau middleware `App\Http\Middleware\CheckForMaintenanceMode`, `Kernel` reordonne (alias `cache.headers`, priorite `AuthenticateSession`), `.htaccess` modernise (Authorization header) et scripts front (NPM) enrichis (`watch-poll`, build silencieux).
-- **Configuration & environnement** : fichiers `config` (`asset_url`, DynamoDB pour le cache, session `same_site`, mail avec canal de log, suppression de `config/compile.php`), `.env.example` ajuste (`smtp.mailtrap.io`, `MAIL_LOG_CHANNEL`).
-- **Tests & factories** : `database/factories/UserFactory.php` restitue, seeders en appels classes, bootstrap PHPUnit dedie (`tests/bootstrap.php`) et base de tests PSR-4 (namespace `Tests`, PHP 7.2 type hints).
-- **Maintenance & proxies** : `VerifyCsrfToken` publie automatiquement le cookie XSRF, `CheckForMaintenanceMode` et `TrustProxies` assures la compatibilite reverse-proxy.
+### Nouveautés clefs
+- **Noyau Laravel 7** : adoption du nouveau client HTTP (`Http::get()`), chaînes fluides, casts Eloquent personnalisés et améliorations de la découverte des auteurs de jobs ; dépendances mises à jour (`laravel/framework ^7.0`, `laravel/tinker ^2.0`, `guzzlehttp/guzzle ^6.3`, `fruitcake/laravel-cors ^2.0`).
+- **Infrastructure applicative** : middleware CORS (`Fruitcake\Cors`) activé globalement, configuration mail multi-transport (`config/mail.php`), alias `Http` disponible, middleware `password.confirm` ajouté pour les routes sensibles et throttling API conservé.
+- **Front-end modernisé** : structure par défaut (`resources/js` & `resources/sass`), Bootstrap 4.4 + Popper, Vue 2.6.11, Laravel Mix 5 et scripts NPM actualisés ; toutes les vues (authentification incluse) sont migrées vers la charte Bootstrap 4.
+- **Configuration & environnement** : `.env.example` bascule vers `MAIL_MAILER`, nouveau fichier `config/cors.php`, sessions `same_site = lax`, secure cookie auto et suppression de l'ancien répertoire `resources/assets`.
+- **Tests & qualité** : montée vers PHPUnit 8.5, `facade/ignition` pour le debug, configuration SQLite in-memory par défaut ; le bootstrap de tests historique est retiré au profit de l’autoload standard.
 
-### Prerequis
-- PHP 7.2.x ou 7.3.x avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
-- Composer 1.9+
-- Node.js 10+ / NPM (Laravel Mix 4.x)
-- MySQL 5.6+ (ou MariaDB equivalent)
+### Prérequis
+- PHP 7.2.5+ avec les extensions `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
+- Composer 1.10+
+- Node.js 12+ / NPM pour Laravel Mix 5
+- MySQL 5.6+ (ou MariaDB équivalent)
 
 ### Installation
-1. Installer les dependances PHP :
+1. Installer les dépendances PHP :
    ```bash
    composer install
    ```
-2. Copier le fichier d'environnement et definir vos parametres :
+2. Copier le fichier d’environnement puis générer la clé :
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-   Renseigner `APP_URL`, la configuration MySQL (`DB_*`) ainsi que les pilotes cache/queue/broadcast si necessaire.
-3. (Optionnel) Installer les dependances front-end et compiler les assets :
+   Renseigner `APP_URL`, les paramètres MySQL (`DB_*`) ainsi que les pilotes cache/queue/broadcast éventuels.
+3. (Optionnel) Installer les dépendances front-end et compiler les assets :
    ```bash
    npm install
    npm run dev
    ```
-4. Creer la base puis executer migrations et jeux d'essai :
+4. Créer la base puis exécuter migrations et jeux d’essai :
    ```bash
    php artisan migrate --seed
    ```
-   Sur une base existante, verifier la presence des colonnes ajoutees depuis Laravel 5.7 (`email_verified_at`, timestamps`, etc.).
-5. (Si necessaire) publier le lien vers les fichiers publics :
+   Sur une base existante, vérifier la présence des colonnes ajoutées depuis Laravel 5.7 (`email_verified_at`, timestamps, etc.).
+5. (Si nécessaire) publier le lien symbolique vers `storage` :
    ```bash
    php artisan storage:link
    ```
-6. Creer un utilisateur (table `users`) pour l'authentification HTTP Basic des routes `api/*` :
+6. Créer un utilisateur (table `users`) pour l’authentification HTTP Basic des routes `api/*` :
    ```bash
    php artisan tinker
    >>> App\User::create(['name' => 'admin', 'email' => 'admin@example.test', 'password' => Hash::make('motdepasse')]);
@@ -50,49 +50,50 @@ Application Laravel 6.0 (LTS, sortie 2019-09-03) reproduisant les projets .NET `
 ```bash
 php artisan serve
 ```
-Interface web : `http://localhost:8000` (liste des factures) et tableau de bord `/home` protege par `auth` + `verified`.
+Interface web : `http://localhost:8000` (liste des factures) et tableau de bord `/home` protégé par `auth` + `verified`.
 
-### API REST (equivalent `WebApiApp`)
-Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase via les API Resources (`JsonResource::withoutWrapping()`).
+### API REST (équivalent `WebApiApp`)
+Les routes restent protégées par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les propriétés PascalCase via les API Resources (`JsonResource::withoutWrapping()`).
 
-| Methode & Route | Description |
+| Méthode & Route | Description |
 | --------------- | ----------- |
 | `GET /api/clients` | Liste des clients |
-| `GET /api/clients/{identifiant}` | Details d'un client |
-| `POST /api/clients` | Creation d'un client |
-| `PUT /api/clients/{identifiant}` | Mise a jour d'un client |
-| `DELETE /api/clients/{identifiant}` | Suppression d'un client |
+| `GET /api/clients/{identifiant}` | Détails d’un client |
+| `POST /api/clients` | Création d’un client |
+| `PUT /api/clients/{identifiant}` | Mise à jour d’un client |
+| `DELETE /api/clients/{identifiant}` | Suppression d’un client |
 | `GET /api/produits` | Liste des produits |
-| `GET /api/produits/{reference}` | Details d'un produit |
-| `POST /api/produits` | Creation d'un produit |
-| `PUT /api/produits/{reference}` | Mise a jour d'un produit |
-| `DELETE /api/produits/{reference}` | Suppression d'un produit |
-| `GET /api/factures` | Liste complete (client + lignes) |
-| `GET /api/factures/{numero}` | Details d'une facture |
-| `POST /api/factures` | Creation d'une facture et de ses lignes |
-| `PUT /api/factures/{numero}` | Mise a jour complete d'une facture |
-| `DELETE /api/factures/{numero}` | Suppression d'une facture |
-| `GET /api/factures/{numero}/details` | Lignes d'une facture |
-| `GET /api/factures/{numero}/details/{reference}` | Ligne specifique |
-| `POST /api/factures/{numero}/details` | Ajout d'une ligne |
-| `PUT /api/factures/{numero}/details/{reference}` | Mise a jour d'une ligne |
-| `DELETE /api/factures/{numero}/details/{reference}` | Suppression d'une ligne |
+| `GET /api/produits/{reference}` | Détails d’un produit |
+| `POST /api/produits` | Création d’un produit |
+| `PUT /api/produits/{reference}` | Mise à jour d’un produit |
+| `DELETE /api/produits/{reference}` | Suppression d’un produit |
+| `GET /api/factures` | Liste complète (client + lignes) |
+| `GET /api/factures/{numero}` | Détails d’une facture |
+| `POST /api/factures` | Création d’une facture et de ses lignes |
+| `PUT /api/factures/{numero}` | Mise à jour complète d’une facture |
+| `DELETE /api/factures/{numero}` | Suppression d’une facture |
+| `GET /api/factures/{numero}/details` | Lignes d’une facture |
+| `GET /api/factures/{numero}/details/{reference}` | Ligne spécifique |
+| `POST /api/factures/{numero}/details` | Ajout d’une ligne |
+| `PUT /api/factures/{numero}/details/{reference}` | Mise à jour d’une ligne |
+| `DELETE /api/factures/{numero}/details/{reference}` | Suppression d’une ligne |
 
 ### Structure fonctionnelle
-- `routes/*.php` : separation web/API/console/broadcast avec throttling `60,1`, sessions, CSRF et routes signees.
-- `app/Http/Kernel` : middleware globaux (`TrustProxies`, `CheckForMaintenanceMode`, `TrimStrings`, `ConvertEmptyStringsToNull`) et alias `cache.headers`, `verified`.
-- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` preservent le contrat JSON existant.
-- `app/User` : implemente `MustVerifyEmail`, cast `email_verified_at`, notifications via `Notifiable`.
-- `config/*` : fichiers remis a plat (cache DynamoDB optionnel, session `same_site`, mail `log_channel`, services Mailgun/Postmark/SES).
-- `database/seeds` : desactivation temporaire des clefs et appels classes (`Client/Produit/FactureTableSeeder`), factories centralisees.
-- `tests` : bootstrap dedie pour accelerer PHPUnit 8 (`config:cache`, `event:cache`) et classes PSR-4.
+- `routes/*.php` : séparation web/API/console/broadcast avec throttling `60,1`, sessions, CSRF et routes signées.
+- `app/Http/Kernel` : middleware globaux (`TrustProxies`, `HandleCors`, `CheckForMaintenanceMode`, `TrimStrings`, `ConvertEmptyStringsToNull`) et alias `password.confirm`, `verified`.
+- `app/Http/Resources` : `ClientResource`, `ProduitResource`, `DetailFactureResource`, `FactureResource` préservent le contrat JSON existant.
+- `app/User` : implémente `MustVerifyEmail`, cast `email_verified_at`, notifications via `Notifiable`.
+- `config/*` : mail multi-transport, CORS, sessions (`same_site`), filesystems/queue/redis alignés Laravel 7.
+- `resources/views` : layout Bootstrap 4, formulaires d’authentification modernisés, page d’accueil actualisée.
+- `database/seeds` : désactivation temporaire des clés étrangères et seeds centralisés (`Client/Produit/FactureTableSeeder`).
+- `tests` : configuration SQLite en mémoire via `phpunit.xml`, classes PSR-4.
 
-### Tests et verifications
-- Lancer PHPUnit (version 8.x) :
+### Tests et vérifications
+- Lancer PHPUnit :
   ```bash
   ./vendor/bin/phpunit
   ```
-- Exemple de verification cURL :
+- Exemple de vérification cURL :
   ```bash
   curl -u admin:motdepasse http://localhost:8000/api/factures
   ```
@@ -102,9 +103,8 @@ Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON ac
   ```
 
 ### Notes
-- Les totaux de facture sont recalcules apres chaque modification (facture ou detail).
-- Les controleurs acceptent PascalCase ou snake_case via `DtoMapper::normalizePayload`.
-- `composer.json` suit desormais la plateforme native (PHP >= 7.2) et laisse la gestion de version a l'environnement.
-- `TrustProxies` (Fideloper 4.x) gere les reverse-proxy (Heroku, Nginx, load balancers).
-- Si l'e-mail n'est pas verifie, l'acces a `/home` reste bloque jusqu'a validation ; l'API REST HTTP Basic demeure disponible pour compatibilite.
-- Les developpeurs peuvent exploiter les nouveautes Laravel 6 (Collections paresseuses, middleware de jobs, composants Blade anonymes) sans migration supplementaire.
+- Les totaux de facture sont recalculés après chaque modification (facture ou détail).
+- Les contrôleurs acceptent PascalCase ou snake_case via `DtoMapper::normalizePayload`.
+- `fruitcake/laravel-cors` gère les en-têtes CORS ; ajustez `config/cors.php` si nécessaire.
+- L’alias `Http` permet d’appeler les API externes (client HTTP fluent).
+- L’interface conserve l’authentification et la vérification d’e-mail (`MustVerifyEmail`).

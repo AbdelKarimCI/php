@@ -2,6 +2,17 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+## 2020-03-17 | HEAD
+
+### Billing Laravel 7.0 (PHP >= 7.2.5 refresh)
+Laravel 7.0 upgrade (framework 7.0.x, Mix 5, Axios 0.19, Vue 2.6.11).
+
+#### Highlights
+- Updated dependencies (`laravel/framework ^7.0`, `fruitcake/laravel-cors`, `guzzlehttp/guzzle`, `facade/ignition`, PHPUnit 8.5) and enabled the fluent HTTP client alias.
+- New mail multi-transport configuration, dedicated `config/cors.php`, session `same_site` defaulting to `lax`, and `password.confirm` middleware wiring.
+- Front-end revamped around `resources/js` & `resources/sass`, Bootstrap 4.4, Laravel Mix 5, refreshed auth views.
+- Documentation/portfolio refreshed to reflect the stack; tests rely on the standard bootstrap with SQLite in-memory defaults.
+
 ## 2019-09-13 | HEAD
 
 ### Billing Laravel 6.0 LTS (PHP >= 7.2)
@@ -231,3 +242,5 @@ Initial Laravel 5.0 implementation (PHP 5.6) providing the REST API and invoice 
 
 - Follow the same installation steps (composer install, `.env`, `php artisan key:generate`, migrations, seed, create Basic-auth user).
 - REST endpoints, structure, tests, and notes remain identical to the later releases.
+
+

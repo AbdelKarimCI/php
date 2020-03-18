@@ -4,6 +4,17 @@
 
 ## التسلسل الزمني
 
+### 2020-03-17 | 7.0
+- الرسالة: الترقية إلى Laravel 7.0 مع دعم PHP >= 7.2.5
+- السياق (من README): تطبيق Laravel 7.0 (Mix 5، Axios 0.19، Vue 2.6.11، عميل HTTP مرن) يعيد بناء WebApiApp و WebFormsApp.
+- أبرز النقاط:
+  - تحديث الحزم (laravel/framework ^7.0, fruitcake/laravel-cors, guzzlehttp/guzzle, facade/ignition, PHPUnit 8.5) وتفعيل واجهة Http الجديدة.
+  - تكوين بريد متعدد النقل، ملف config/cors.php، ضبط same_site للجلسات على lax، وإضافة middleware password.confirm.
+  - واجهة أمامية محدثة (Bootstrap 4.4، Laravel Mix 5، هيكلة 
+esources/js و 
+esources/sass) ونماذج مصادقة معاد تصميمها.
+  - توثيق ومحفظة محدَّثان مع تنظيف إعدادات الاختبارات (الاعتماد على bootstrap القياسي وSQLite داخل الذاكرة).
+
 ### 2019-09-13 | 6.0-lts
 - الرسالة: الترقية إلى Laravel 6.0 LTS مع دعم PHP >= 7.2.
 - السياق (من README): تطبيق Laravel 6.0 (إصدار LTS، Mix 4.0، Axios 0.19، Vue 2.6.10) يعيد بناء WebApiApp و WebFormsApp على MySQL.

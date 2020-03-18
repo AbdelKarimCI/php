@@ -4,6 +4,15 @@ Ce document présente les principaux commits du dépôt php.
 
 ## Chronologie
 
+### 2020-03-17 | 7.0
+- Message : Passage à Laravel 7.0 + PHP >= 7.2.5
+- Contexte (extrait du README) : Application Laravel 7.0 (Mix 5, Axios 0.19, Vue 2.6.11, client HTTP fluide) reproduisant les projets .NET `WebApiApp` et `WebFormsApp`.
+- Points clés du README :
+  - Mise à jour des dépendances (`laravel/framework ^7.0`, `fruitcake/laravel-cors`, `guzzlehttp/guzzle`, `facade/ignition`, PHPUnit 8.5) et ajout de l’alias HTTP client.
+  - Nouvelle configuration mail multi-transport, fichier `config/cors.php`, sessions `same_site` en `lax`, middleware `password.confirm`.
+  - Front-end restructuré (`resources/js`, `resources/sass`) avec Bootstrap 4.4, Mix 5, scripts NPM mis à jour et vues d’authentification modernisées.
+  - Tests nettoyés (suppression du bootstrap custom, configuration SQLite mémoire) et documentation rafraîchie (nouveau README + portfolio).
+
 ### 2019-09-13 | 6.0-lts
 - Message : Passage a Laravel 6.0 LTS + PHP >= 7.2
 - Contexte (extrait du README) : Application Laravel 6.0 (SemVer LTS, Mix 4.0, Axios 0.19, Vue 2.6.10) reproduisant les projets .NET `WebApiApp` et `WebFormsApp`.

@@ -1,8 +1,8 @@
 <template>
-    <div class="panel panel-default">
-        <div class="panel-heading">Example Component</div>
+    <div class="card">
+        <div class="card-header">Example Component</div>
 
-        <div class="panel-body">
+        <div class="card-body">
             I'm an example Vue component!
         </div>
     </div>
@@ -12,6 +12,7 @@
 export default {
     mounted() {
         console.log('Component mounted.')
-    }
-}
+    },
+};
 </script>
+
