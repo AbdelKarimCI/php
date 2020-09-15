@@ -1,6 +1,15 @@
-# Historique du dépôt
+# Historique du depot
 
 Ce document présente les principaux commits du dépôt php.
+
+### 2020-09-15 | 8.0
+- Message : Passage a Laravel 8.0 + PHP >= 7.3
+- Contexte (extrait du README) : Application Laravel 8.0 (HTTP client fluent, rate limiter personnalise, maintenance avec secret, job batching, Mix 5) reproduisant les projets .NET `WebApiApp` et `WebFormsApp`.
+- Points cles du README :
+  - Routes modernisees via `[Controller::class, 'methode']`, activation de `RateLimiter::for('api', ...)` et pagination Bootstrap 4 par defaut.
+  - Middleware `TrustHosts`, `PreventRequestsDuringMaintenance`, secrets `php artisan down --secret` et support des batchs de jobs `Bus::batch()`.
+  - Mail failover (SMTP -> log), client HTTP fluent propulse par Guzzle 7, dependance `laravel/ui ^3.0` et modele `App\Models\User` avec `HasFactory`.
+  - Front-end mis a niveau (Bootstrap 4.5.2, Mix 5, Vue 2.6.12, Axios 0.21) et documentation portfolio synchronisee.
 
 ## Chronologie
 

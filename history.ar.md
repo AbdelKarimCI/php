@@ -4,6 +4,15 @@
 
 ## التسلسل الزمني
 
+### 2020-09-15 | 8.0
+- الرسالة: الترقية إلى Laravel 8.0 مع دعم PHP >= 7.3
+- السياق (من README): تطبيق Laravel 8.0 (عميل HTTP مرن، تحديد حصص ديناميكي، سر لوضع الصيانة، دفعات وظائف، Mix 5) يعيد بناء WebApiApp وWebFormsApp.
+- أبرز النقاط:
+  - تعريفات المسارات تعتمد الصيغة `[Controller::class, 'method']` مع `RateLimiter::for('api', ...)` وتفعيل Bootstrap للترقيم.
+  - إضافة الوسطاء `TrustHosts` و`PreventRequestsDuringMaintenance`، دعم أمر `php artisan down --secret`، ودفعات الطوابير عبر `Bus::batch()`.
+  - تكوين بريد بفشل تتابعي (SMTP ثم log)، عميل HTTP Guzzle 7، حزمة `laravel/ui ^3.0`، ونقل نموذج المستخدم إلى `App\Models\User` مع factories.
+  - تحديث الواجهة الأمامية (Bootstrap 4.5.2، Mix 5، Vue 2.6.12، Axios 0.21) وتزامن وثائق الملف التعريفي.
+
 ### 2020-03-17 | 7.0
 - الرسالة: الترقية إلى Laravel 7.0 مع دعم PHP >= 7.2.5
 - السياق (من README): تطبيق Laravel 7.0 (Mix 5، Axios 0.19، Vue 2.6.11، عميل HTTP مرن) يعيد بناء WebApiApp و WebFormsApp.

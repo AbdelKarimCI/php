@@ -1,8 +1,10 @@
 <?php
 
+namespace Database\Seeders;
+
 use App\Models\Client;
 use App\Models\DetailFacture;
-use App.Models\Facture;
+use App\Models\Facture;
 use App\Models\Produit;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -10,19 +12,17 @@ use Illuminate\Support\Facades\DB;
 
 class FactureTableSeeder extends Seeder
 {
-    public function run()
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run(): void
     {
-        $driver = DB::getDriverName();
-        if ($driver === 'mysql') {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
-        }
-
-        DetailFacture::truncate();
-        Facture::truncate();
-
-        if ($driver === 'mysql') {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
-        }
+        $this->withoutForeignKeyConstraints(function () {
+            DetailFacture::truncate();
+            Facture::truncate();
+        });
 
         $facture1 = $this->createFacture('FA-2014-001', '2014-01-10', 'CL001', [
             ['reference' => 'PR001', 'quantite' => 2, 'prix' => 199.90],
@@ -38,7 +38,7 @@ class FactureTableSeeder extends Seeder
         $facture2->recalculateTotal();
     }
 
-    protected function createFacture($numero, $dateEmission, $clientIdentifiant, array $details)
+    protected function createFacture(string $numero, string $dateEmission, string $clientIdentifiant, array $details): Facture
     {
         $client = Client::where('identifiant', $clientIdentifiant)->firstOrFail();
 
@@ -66,5 +66,22 @@ class FactureTableSeeder extends Seeder
         }
 
         return $facture;
+    }
+
+    protected function withoutForeignKeyConstraints(callable $callback): void
+    {
+        $driver = DB::getDriverName();
+
+        if ($driver === 'mysql') {
+            DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        }
+
+        try {
+            $callback();
+        } finally {
+            if ($driver === 'mysql') {
+                DB::statement('SET FOREIGN_KEY_CHECKS=1');
+            }
+        }
     }
 }

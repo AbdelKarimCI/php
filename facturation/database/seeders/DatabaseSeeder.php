@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-        $this->withForeignKeysDisabled(function () {
+        $this->withoutForeignKeyConstraints(function () {
             $this->call([
                 ClientTableSeeder::class,
                 ProduitTableSeeder::class,
@@ -27,12 +29,12 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Execute the given callback with foreign key checks temporarily disabled.
+     * Execute the given callback without foreign key checks.
      *
      * @param  callable  $callback
      * @return void
      */
-    protected function withForeignKeysDisabled(callable $callback): void
+    protected function withoutForeignKeyConstraints(callable $callback): void
     {
         $driver = DB::getDriverName();
 

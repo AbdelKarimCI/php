@@ -2,7 +2,16 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
-## 2020-03-17 | HEAD
+### 2020-09-15 | 8.0
+- Message: Upgrade to Laravel 8.0 + PHP >= 7.3
+- Context (from README): Laravel 8.0 application (fluent HTTP client, configurable rate limiting, maintenance secrets, job batching, Mix 5) mirroring the .NET WebApiApp and WebFormsApp projects.
+- Highlights:
+  - Route definitions migrated to `[Controller::class, 'method']`, `RateLimiter::for('api', ...)`, and Bootstrap pagination defaults.
+  - Middleware additions `TrustHosts` + `PreventRequestsDuringMaintenance`, `php artisan down --secret`, and queue batching (`Bus::batch()`).
+  - Failover mail transport (SMTP -> log), Guzzle 7 HTTP client, `laravel/ui ^3.0`, and the `App\Models\User` factory-backed model.
+  - Front-end refresh: Bootstrap 4.5.2, Mix 5, Vue 2.6.12, Axios 0.21 with synchronized portfolio documentation.
+
+## 2020-03-17 | 7.0
 
 ### Billing Laravel 7.0 (PHP >= 7.2.5 refresh)
 Laravel 7.0 upgrade (framework 7.0.x, Mix 5, Axios 0.19, Vue 2.6.11).
@@ -13,7 +22,7 @@ Laravel 7.0 upgrade (framework 7.0.x, Mix 5, Axios 0.19, Vue 2.6.11).
 - Front-end revamped around `resources/js` & `resources/sass`, Bootstrap 4.4, Laravel Mix 5, refreshed auth views.
 - Documentation/portfolio refreshed to reflect the stack; tests rely on the standard bootstrap with SQLite in-memory defaults.
 
-## 2019-09-13 | HEAD
+## 2019-09-13 | 6.0 lts
 
 ### Billing Laravel 6.0 LTS (PHP >= 7.2)
 Laravel 6.0 LTS upgrade (framework 6.0.x, PHP >= 7.2, Laravel Mix 4.0, Axios 0.19, Vue 2.6.10) mirroring the .NET `WebApiApp` and `WebFormsApp` projects.
@@ -25,7 +34,7 @@ Laravel 6.0 LTS upgrade (framework 6.0.x, PHP >= 7.2, Laravel Mix 4.0, Axios 0.1
 - Testing & data scaffolding: dedicated PHPUnit bootstrap (`tests/bootstrap.php` caching config/events), class-based seeders with FK toggles, restored `database/factories/UserFactory.php`, PSR-4 test namespace.
 - README notes the availability of Laravel 6 features (lazy collections, job middleware, anonymous Blade components) without further migration.
 
-## 2019-03-07 | HEAD
+## 2019-03-07 | 5.8
 
 ### Billing Laravel 5.8 (PHP 7.3 refresh)
 Laravel 5.8 upgrade (framework 5.8.*, PHP 7.3.x, Laravel Mix 4.0, Axios 0.18.1, Vue 2.6.10).
@@ -36,7 +45,7 @@ Laravel 5.8 upgrade (framework 5.8.*, PHP 7.3.x, Laravel Mix 4.0, Axios 0.18.1, 
 - Password confirmation flow (`password.confirm` routes, view, validation min 8) alongside existing email verification.
 - Modernised dependencies: PHP 7.3 platform, Mix 4 + sass toolchain, beyondcode dump-server, refreshed `.env.example` (AWS_ACCESS_KEY_ID, PUSHER_APP_*).
 
-## 2018-09-19 | HEAD
+## 2018-09-19 | 5.7
 
 ### Billing Laravel 5.7 (email verification)
 Laravel 5.7 refresh (framework 5.7.3, PHP 7.2.x, Laravel Mix 2.1.x, Axios 0.18, Vue 2.5.17).

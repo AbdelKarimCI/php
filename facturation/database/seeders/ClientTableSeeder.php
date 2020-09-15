@@ -1,11 +1,18 @@
 <?php
 
+namespace Database\Seeders;
+
 use App\Models\Client;
 use Illuminate\Database\Seeder;
 
 class ClientTableSeeder extends Seeder
 {
-    public function run()
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run(): void
     {
         Client::truncate();
 
