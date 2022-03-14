@@ -2,253 +2,131 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\FactureStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFactureRequest;
+use App\Http\Requests\UpdateFactureRequest;
 use App\Http\Resources\FactureResource;
-use App\Models\Client;
-use App\Models\DetailFacture;
 use App\Models\Facture;
-use App\Models\Produit;
-use App\Services\DtoMapper;
-use Carbon\Carbon;
-use Exception;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 
 class FactureController extends Controller
 {
-    public function index()
+    protected function routePrefix(): string
     {
-        $factures = Facture::with(['client', 'details'])
-            ->orderBy('date_emission', 'desc')
-            ->orderBy('numero')
-            ->get();
+        return 'api.';
+    }
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $factures = Facture::query()
+            ->with(['client'])
+            ->when($request->string('status')->toString(), function ($query, $status) {
+                if (FactureStatus::tryFrom($status)) {
+                    $query->where('etat', $status);
+                }
+            })
+            ->when($request->string('client')->toString(), function ($query, $client) {
+                $query->whereHas('client', function ($clientQuery) use ($client) {
+                    $clientQuery->where('identifiant', 'like', "%{$client}%")
+                        ->orWhere('nom', 'like', "%{$client}%");
+                });
+            })
+            ->when($request->date('from'), function ($query, CarbonInterface $from) {
+                $query->whereDate('date_emission', '>=', $from);
+            })
+            ->when($request->date('to'), function ($query, CarbonInterface $to) {
+                $query->whereDate('date_emission', '<=', $to);
+            })
+            ->orderByDesc('date_emission')
+            ->paginate($request->integer('per_page', 15))
+            ->withQueryString();
 
         return FactureResource::collection($factures);
     }
 
-    public function show($numero)
+    public function store(StoreFactureRequest $request): Response
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero requis.");
-        }
+        $facture = DB::transaction(function () use ($request) {
+            $payload = Arr::except($request->validated(), ['details']);
 
-        $facture = $this->findByNumero($numero);
-        if (!$facture) {
-            return $this->notFound("Facture introuvable.");
-        }
-
-        return new FactureResource($facture);
-    }
-
-    public function store(Request $request)
-    {
-        $raw = $this->payload($request);
-        $normalized = DtoMapper::normalizePayload($raw);
-
-        $validator = Validator::make($normalized, $this->validationRules());
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        try {
-            $data = DtoMapper::factureFromPayload($raw);
-        } catch (Exception $ex) {
-            return $this->badRequest($ex->getMessage());
-        }
-
-        if (Facture::where('numero', $data['numero'])->exists()) {
-            return $this->badRequest("Numero de facture deja utilise.");
-        }
-
-        $facture = DB::transaction(function () use ($data) {
-            $client = $this->ensureClient($data['client']);
-
-            $facture = new Facture();
-            $facture->numero = $data['numero'];
-            $facture->date_emission = $data['date_emission'] instanceof Carbon
-                ? $data['date_emission']
-                : Carbon::parse($data['date_emission']);
-            $facture->total_ht = 0;
-            $facture->client()->associate($client);
-            $facture->save();
-
-            $this->syncDetails($facture, $data['details']);
-
-            $facture->recalculateTotal();
-            return $facture->fresh(['client', 'details']);
-        });
-
-        return (new FactureResource($facture))
-            ->response()
-            ->setStatusCode(201)
-            ->header('Location', url('api/factures/' . $facture->numero));
-    }
-
-    public function update(Request $request, $numero)
-    {
-        $facture = $this->findByNumero($numero);
-        if (!$facture) {
-            return $this->notFound("Facture introuvable.");
-        }
-
-        $raw = $this->payload($request);
-        $normalized = DtoMapper::normalizePayload($raw);
-
-        if (!empty($normalized['numero']) && !empty($numero) && strcasecmp($normalized['numero'], $numero) !== 0) {
-            return $this->badRequest("Le numero de l'URL ne correspond pas au corps de la requete.");
-        }
-
-        $normalized['numero'] = empty($numero)
-            ? (isset($normalized['numero']) ? $normalized['numero'] : null)
-            : $numero;
-
-        if (empty($normalized['numero'])) {
-            return $this->badRequest("Numero requis.");
-        }
-
-        $rules = $this->validationRules($facture->id);
-        $validator = Validator::make($normalized, $rules);
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        try {
-            $data = DtoMapper::factureFromPayload($raw);
-            $data['numero'] = $normalized['numero'];
-        } catch (Exception $ex) {
-            return $this->badRequest($ex->getMessage());
-        }
-
-        $facture = DB::transaction(function () use ($facture, $data) {
-            $client = $this->ensureClient($data['client']);
-
-            $facture->numero = $data['numero'];
-            $facture->date_emission = $data['date_emission'] instanceof Carbon
-                ? $data['date_emission']
-                : Carbon::parse($data['date_emission']);
-            $facture->client()->associate($client);
-            $facture->save();
-
-            $facture->details()->delete();
-            $this->syncDetails($facture, $data['details']);
-
-            $facture->recalculateTotal();
-            return $facture->fresh(['client', 'details']);
-        });
-
-        return new FactureResource($facture);
-    }
-
-    public function destroy($numero)
-    {
-        if (empty($numero)) {
-            return $this->badRequest("Numero requis.");
-        }
-
-        $facture = $this->findByNumero($numero);
-        if ($facture) {
-            $facture->delete();
-        }
-
-        return response()->json(null, 204);
-    }
-
-    protected function payload(Request $request)
-    {
-        $content = $request->json()->all();
-
-        if (empty($content)) {
-            $content = $request->all();
-        }
-
-        return $content;
-    }
-
-    protected function findByNumero($numero)
-    {
-        return Facture::with(['client', 'details'])
-            ->where('numero', $numero)
-            ->first();
-    }
-
-    protected function ensureClient(array $data)
-    {
-        $client = Client::firstOrNew(['identifiant' => $data['identifiant']]);
-        $client->nom = $data['nom'];
-        $client->email = $data['email'];
-        $client->save();
-
-        return $client;
-    }
-
-    protected function ensureProduit(array $data)
-    {
-        $produit = Produit::firstOrNew(['reference' => $data['reference']]);
-        $produit->designation = $data['designation'];
-        $produit->prix_unitaire = $data['prix_unitaire'];
-        $produit->save();
-
-        return $produit;
-    }
-
-    protected function syncDetails(Facture $facture, array $details)
-    {
-        foreach ($details as $line) {
-            if (empty($line['produit'])) {
-                throw new Exception("Detail requis: produit manquant.");
+            if (($payload['etat'] ?? null) === FactureStatus::Paid->value && empty($payload['date_paiement'])) {
+                $payload['date_paiement'] = Carbon::now();
             }
 
-            $produit = $this->ensureProduit($line['produit']);
-            $prixUnitaire = $line['prix_unitaire'] !== null
-                ? $line['prix_unitaire']
-                : $produit->prix_unitaire;
+            $facture = Facture::create($payload + ['total_ht' => 0]);
 
-            $detail = new DetailFacture([
-                'produit_reference' => $produit->reference,
-                'designation' => $line['produit']['designation'],
-                'prix_unitaire' => $prixUnitaire,
-                'quantite' => $line['quantite'],
-                'total_ligne' => $prixUnitaire * $line['quantite'],
-            ]);
+            $this->syncDetails($facture, $request->sanitizedDetails());
 
-            $detail->facture()->associate($facture);
-            $detail->produit()->associate($produit);
-            $detail->save();
+            $facture->recalculateTotal();
+
+            return $facture->fresh(['client', 'details']);
+        });
+
+        return FactureResource::make($facture)
+            ->response()
+            ->setStatusCode(201)
+            ->header('Location', route($this->routePrefix() . 'factures.show', $facture));
+    }
+
+    public function show(Facture $facture): FactureResource
+    {
+        $facture->loadMissing(['client', 'details']);
+
+        return FactureResource::make($facture);
+    }
+
+    public function update(UpdateFactureRequest $request, Facture $facture): FactureResource
+    {
+        $facture = DB::transaction(function () use ($request, $facture) {
+            $payload = Arr::except($request->validated(), ['details']);
+
+            if (($payload['etat'] ?? $facture->etat?->value) === FactureStatus::Paid->value && empty($payload['date_paiement'])) {
+                $payload['date_paiement'] = Carbon::now();
+            }
+
+            $facture->update($payload);
+
+            $this->syncDetails($facture, $request->sanitizedDetails());
+
+            $facture->recalculateTotal();
+
+            return $facture->fresh(['client', 'details']);
+        });
+
+        return FactureResource::make($facture);
+    }
+
+    public function destroy(Facture $facture): Response
+    {
+        $facture->delete();
+
+        return response()->noContent();
+    }
+
+    protected function syncDetails(Facture $facture, array $details): void
+    {
+        $facture->details()->delete();
+
+        $facture->details()->createMany(array_map(function (array $detail) {
+            return Arr::except($detail, ['produit_id']);
+        }, $details));
+
+        $created = $facture->details()->get();
+
+        foreach ($created as $detail) {
+            $matching = Collection::make($details)->firstWhere('produit_reference', $detail->produit_reference);
+            if ($matching && ! empty($matching['produit_id'])) {
+                $detail->produit()->associate($matching['produit_id']);
+                $detail->save();
+            }
         }
-    }
-
-    protected function validationRules($factureId = null)
-    {
-        $numeroRule = 'required|max:50|unique:factures,numero';
-        if ($factureId) {
-            $numeroRule .= ',' . $factureId;
-        }
-
-        return [
-            'numero' => $numeroRule,
-            'date_emission' => 'required|date',
-            'client' => 'required|array',
-            'client.identifiant' => 'required|max:50',
-            'client.nom' => 'required|max:100',
-            'client.email' => 'nullable|email|max:100',
-            'details' => 'nullable|array',
-            'details.*.produit' => 'required|array',
-            'details.*.produit.reference' => 'required|max:50',
-            'details.*.produit.designation' => 'required|max:100',
-            'details.*.produit.prix_unitaire' => 'required|numeric|min:0',
-            'details.*.quantite' => 'required|integer|min:1',
-            'details.*.prix_unitaire' => 'required|numeric|min:0',
-        ];
-    }
-
-    protected function badRequest($message)
-    {
-        return response()->json(['message' => $message], 400);
-    }
-
-    protected function notFound($message)
-    {
-        return response()->json(['message' => $message], 404);
     }
 }

@@ -2,27 +2,21 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
-
-class DetailFactureResource extends JsonResource
+class DetailFactureResource extends NormalizedJsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array<string, mixed>
-     */
-    public function toArray($request)
+    public function toArray($request): array
     {
-        return [
-            'Produit' => [
-                'Reference' => $this->produit_reference,
-                'Designation' => $this->designation,
-                'PrixUnitaire' => (float) $this->prix_unitaire,
+        return $this->withCaseVariants([
+            'id' => $this->id,
+            'facture_numero' => $this->facture?->numero,
+            'produit_reference' => $this->produit_reference,
+            'designation' => $this->designation,
+            'prix_unitaire' => (float) $this->prix_unitaire,
+            'quantite' => (int) $this->quantite,
+            'total_ligne' => (float) $this->total_ligne,
+            'links' => [
+                'self' => route('api.factures.details.show', [$this->facture?->numero ?? $this->facture_id, $this->resource]),
             ],
-            'Quantite' => (int) $this->quantite,
-            'PrixUnitaire' => (float) $this->prix_unitaire,
-            'TotalLigne' => (float) $this->total_ligne,
-        ];
+        ]);
     }
 }

@@ -3,135 +3,64 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreClientRequest;
+use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Models\Client;
-use App\Services\DtoMapper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ClientController extends Controller
 {
-    public function index()
+    protected function routePrefix(): string
     {
-        $clients = Client::orderBy('identifiant')->get();
+        return 'api.';
+    }
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $clients = Client::query()
+            ->when($request->string('search')->toString(), function ($query, $search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('nom', 'like', "%{$search}%")
+                        ->orWhere('identifiant', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('identifiant')
+            ->paginate($request->integer('per_page', 15))
+            ->withQueryString();
 
         return ClientResource::collection($clients);
     }
 
-    public function show($identifiant)
+    public function store(StoreClientRequest $request): Response
     {
-        if (empty($identifiant)) {
-            return $this->badRequest("Identifiant requis.");
-        }
+        $client = Client::create($request->validated());
 
-        $client = $this->findByIdentifiant($identifiant);
-        if (!$client) {
-            return $this->notFound("Client introuvable.");
-        }
-
-        return new ClientResource($client);
-    }
-
-    public function store(Request $request)
-    {
-        $data = DtoMapper::clientFromPayload($this->payload($request));
-
-        $validator = Validator::make($data, [
-            'identifiant' => 'required|max:50|unique:clients,identifiant',
-            'nom' => 'required|max:100',
-            'email' => 'nullable|email|max:100',
-        ]);
-
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        $client = Client::create($data);
-
-        return (new ClientResource($client))
+        return ClientResource::make($client)
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url('api/clients/' . $client->identifiant));
+            ->header('Location', route($this->routePrefix() . 'clients.show', $client));
     }
 
-    public function update(Request $request, $identifiant)
+    public function show(Client $client): ClientResource
     {
-        $data = DtoMapper::clientFromPayload($this->payload($request));
-
-        if (!empty($data['identifiant']) && !empty($identifiant) && strcasecmp($data['identifiant'], $identifiant) !== 0) {
-            return $this->badRequest("L'identifiant de l'URL ne correspond pas au corps de la requete.");
-        }
-
-        $data['identifiant'] = empty($identifiant)
-            ? $data['identifiant']
-            : $identifiant;
-
-        if (empty($data['identifiant'])) {
-            return $this->badRequest("Identifiant requis.");
-        }
-
-        $client = $this->findByIdentifiant($data['identifiant']);
-        if (!$client) {
-            return $this->notFound("Client introuvable.");
-        }
-
-        $validator = Validator::make($data, [
-            'identifiant' => 'required|max:50|unique:clients,identifiant,' . $client->id,
-            'nom' => 'required|max:100',
-            'email' => 'nullable|email|max:100',
-        ]);
-
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        $client->fill([
-            'identifiant' => $data['identifiant'],
-            'nom' => $data['nom'],
-            'email' => $data['email'],
-        ]);
-        $client->save();
-
-        return new ClientResource($client);
+        return ClientResource::make($client);
     }
 
-    public function destroy($identifiant)
+    public function update(UpdateClientRequest $request, Client $client): ClientResource
     {
-        if (empty($identifiant)) {
-            return $this->badRequest("Identifiant requis.");
-        }
+        $client->update($request->validated());
 
-        $client = $this->findByIdentifiant($identifiant);
-        if ($client) {
-            $client->delete();
-        }
-
-        return response()->json(null, 204);
+        return ClientResource::make($client);
     }
 
-    protected function payload(Request $request)
+    public function destroy(Client $client): Response
     {
-        $content = $request->json()->all();
+        $client->delete();
 
-        if (empty($content)) {
-            $content = $request->all();
-        }
-
-        return $content;
-    }
-
-    protected function findByIdentifiant($identifiant)
-    {
-        return Client::where('identifiant', $identifiant)->first();
-    }
-
-    protected function badRequest($message)
-    {
-        return response()->json(['message' => $message], 400);
-    }
-
-    protected function notFound($message)
-    {
-        return response()->json(['message' => $message], 404);
+        return response()->noContent();
     }
 }

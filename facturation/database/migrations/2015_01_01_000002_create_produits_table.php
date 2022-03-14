@@ -1,7 +1,8 @@
 <?php
 
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CreateProduitsTable extends Migration
 {
@@ -13,7 +14,7 @@ class CreateProduitsTable extends Migration
     public function up()
     {
         Schema::create('produits', function (Blueprint $table) {
-            $table->increments('id');
+            $table->id();
             $table->string('reference', 50)->unique();
             $table->string('designation', 100);
             $table->decimal('prix_unitaire', 12, 2)->unsigned();

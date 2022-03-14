@@ -3,269 +3,92 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreDetailFactureRequest;
+use App\Http\Requests\UpdateDetailFactureRequest;
 use App\Http\Resources\DetailFactureResource;
 use App\Models\DetailFacture;
 use App\Models\Facture;
 use App\Models\Produit;
-use App\Services\DtoMapper;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class DetailFactureController extends Controller
 {
-    public function index($numero)
+    protected function routePrefix(): string
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero de facture requis.");
-        }
-
-        $facture = $this->findFacture($numero);
-        if (!$facture) {
-            return DetailFactureResource::collection(collect());
-        }
-
-        return DetailFactureResource::collection($facture->details);
+        return 'api.';
     }
 
-    public function show($numero, $reference)
+    public function index(Facture $facture): AnonymousResourceCollection
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero de facture requis.");
-        }
-
-        if (empty($reference)) {
-            return $this->badRequest("Reference du produit requise.");
-        }
-
-        $detail = $this->findDetail($numero, $reference);
-        if (!$detail) {
-            return $this->notFound("Detail introuvable.");
-        }
-
-        return new DetailFactureResource($detail);
+        return DetailFactureResource::collection(
+            $facture->details()->orderBy('produit_reference')->get()
+        );
     }
 
-    public function store(Request $request, $numero)
+    public function store(StoreDetailFactureRequest $request, Facture $facture): Response
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero de facture requis.");
-        }
+        $detail = $this->persistDetail($facture, new DetailFacture(), $request->validated());
 
-        $facture = $this->findFacture($numero);
-        if (!$facture) {
-            return $this->notFound("Facture introuvable.");
-        }
+        $facture->recalculateTotal();
 
-        $raw = $this->payload($request);
-        $normalized = DtoMapper::normalizePayload($raw);
-
-        $validator = Validator::make($normalized, $this->validationRules());
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        try {
-            $data = DtoMapper::detailFromPayload($raw);
-        } catch (Exception $ex) {
-            return $this->badRequest($ex->getMessage());
-        }
-
-        if (empty($data['produit'])) {
-            return $this->badRequest("Detail requis.");
-        }
-
-        if ($this->findDetail($numero, $data['produit']['reference'])) {
-            return $this->badRequest("Detail deja existant pour ce produit.");
-        }
-
-        $detail = DB::transaction(function () use ($facture, $data) {
-            $produit = $this->ensureProduit($data['produit']);
-
-            $prixUnitaire = $data['prix_unitaire'] !== null
-                ? $data['prix_unitaire']
-                : $produit->prix_unitaire;
-
-            $detail = new DetailFacture([
-                'produit_reference' => $produit->reference,
-                'designation' => $data['produit']['designation'],
-                'prix_unitaire' => $prixUnitaire,
-                'quantite' => $data['quantite'],
-                'total_ligne' => $prixUnitaire * $data['quantite'],
-            ]);
-
-            $detail->facture()->associate($facture);
-            $detail->produit()->associate($produit);
-            $detail->save();
-
-            $facture->recalculateTotal();
-
-            return $detail->fresh();
-        });
-
-        return (new DetailFactureResource($detail))
+        return DetailFactureResource::make($detail)
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url('api/factures/' . $numero . '/details/' . $detail->produit_reference));
+            ->header('Location', route($this->routePrefix() . 'factures.details.show', [$facture, $detail]));
     }
 
-    public function update(Request $request, $numero, $reference)
+    public function show(Facture $facture, DetailFacture $detail): DetailFactureResource
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero de facture requis.");
-        }
+        $this->assertBelongsToFacture($detail, $facture);
 
-        if (empty($reference)) {
-            return $this->badRequest("Reference du produit requise.");
-        }
-
-        $facture = $this->findFacture($numero);
-        if (!$facture) {
-            return $this->notFound("Facture introuvable.");
-        }
-
-        $detail = $this->findDetail($numero, $reference);
-        if (!$detail) {
-            return $this->notFound("Detail introuvable.");
-        }
-
-        $raw = $this->payload($request);
-        $normalized = DtoMapper::normalizePayload($raw);
-
-        $payloadReference = isset($normalized['produit']['reference'])
-            ? $normalized['produit']['reference']
-            : null;
-
-        if (!empty($payloadReference) && strcasecmp($payloadReference, $reference) !== 0) {
-            return $this->badRequest("La reference de l'URL ne correspond pas au corps de la requete.");
-        }
-
-        $validator = Validator::make($normalized, $this->validationRules());
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        try {
-            $data = DtoMapper::detailFromPayload($raw);
-        } catch (Exception $ex) {
-            return $this->badRequest($ex->getMessage());
-        }
-
-        if (empty($data['produit'])) {
-            return $this->badRequest("Detail requis.");
-        }
-
-        $detail = DB::transaction(function () use ($facture, $detail, $data) {
-            $produit = $this->ensureProduit($data['produit']);
-
-            $prixUnitaire = $data['prix_unitaire'] !== null
-                ? $data['prix_unitaire']
-                : $produit->prix_unitaire;
-
-            $detail->produit()->associate($produit);
-            $detail->produit_reference = $produit->reference;
-            $detail->designation = $data['produit']['designation'];
-            $detail->prix_unitaire = $prixUnitaire;
-            $detail->quantite = $data['quantite'];
-            $detail->total_ligne = $prixUnitaire * $data['quantite'];
-            $detail->save();
-
-            $facture->recalculateTotal();
-
-            return $detail->fresh();
-        });
-
-        return new DetailFactureResource($detail);
+        return DetailFactureResource::make($detail);
     }
 
-    public function destroy($numero, $reference)
+    public function update(UpdateDetailFactureRequest $request, Facture $facture, DetailFacture $detail): DetailFactureResource
     {
-        if (empty($numero)) {
-            return $this->badRequest("Numero de facture requis.");
+        $this->assertBelongsToFacture($detail, $facture);
+
+        $detail = $this->persistDetail($facture, $detail, $request->validated());
+
+        $facture->recalculateTotal();
+
+        return DetailFactureResource::make($detail);
+    }
+
+    public function destroy(Facture $facture, DetailFacture $detail): Response
+    {
+        $this->assertBelongsToFacture($detail, $facture);
+
+        $detail->delete();
+        $facture->recalculateTotal();
+
+        return response()->noContent();
+    }
+
+    protected function persistDetail(Facture $facture, DetailFacture $detail, array $payload): DetailFacture
+    {
+        $produit = Produit::where('reference', $payload['produit_reference'])->first();
+
+        $detail->fill([
+            'produit_reference' => $payload['produit_reference'],
+            'designation' => $payload['designation'] ?? $produit?->designation,
+            'prix_unitaire' => $payload['prix_unitaire'],
+            'quantite' => $payload['quantite'],
+            'total_ligne' => round($payload['prix_unitaire'] * $payload['quantite'], 2),
+        ]);
+
+        $detail->facture()->associate($facture);
+        $detail->produit()->associate($produit);
+        $detail->save();
+
+        return $detail->fresh();
+    }
+
+    protected function assertBelongsToFacture(DetailFacture $detail, Facture $facture): void
+    {
+        if ($detail->facture_id !== $facture->id) {
+            abort(404, 'Detail introuvable pour cette facture.');
         }
-
-        if (empty($reference)) {
-            return $this->badRequest("Reference du produit requise.");
-        }
-
-        $facture = $this->findFacture($numero);
-        if (!$facture) {
-            return response()->json(null, 204);
-        }
-
-        $detail = $this->findDetail($numero, $reference);
-        if ($detail) {
-            DB::transaction(function () use ($facture, $detail) {
-                $detail->delete();
-                $facture->recalculateTotal();
-            });
-        }
-
-        return response()->json(null, 204);
-    }
-
-    protected function payload(Request $request)
-    {
-        $content = $request->json()->all();
-
-        if (empty($content)) {
-            $content = $request->all();
-        }
-
-        return $content;
-    }
-
-    protected function findFacture($numero)
-    {
-        return Facture::with('details')
-            ->where('numero', $numero)
-            ->first();
-    }
-
-    protected function findDetail($numero, $reference)
-    {
-        $facture = $this->findFacture($numero);
-
-        if (!$facture) {
-            return null;
-        }
-
-        return $facture->details
-            ->first(function (DetailFacture $detail) use ($reference) {
-                return strcasecmp($detail->produit_reference, $reference) === 0;
-            });
-    }
-
-    protected function ensureProduit(array $data)
-    {
-        $produit = Produit::firstOrNew(['reference' => $data['reference']]);
-        $produit->designation = $data['designation'];
-        $produit->prix_unitaire = $data['prix_unitaire'];
-        $produit->save();
-
-        return $produit;
-    }
-
-    protected function validationRules()
-    {
-        return [
-            'produit' => 'required|array',
-            'produit.reference' => 'required|max:50',
-            'produit.designation' => 'required|max:100',
-            'produit.prix_unitaire' => 'required|numeric|min:0',
-            'quantite' => 'required|integer|min:1',
-            'prix_unitaire' => 'required|numeric|min:0',
-        ];
-    }
-
-    protected function badRequest($message)
-    {
-        return response()->json(['message' => $message], 400);
-    }
-
-    protected function notFound($message)
-    {
-        return response()->json(['message' => $message], 404);
     }
 }

@@ -7,6 +7,7 @@ use Monolog\Handler\SyslogHandler;
 return [
 
 	'default' => env('LOG_CHANNEL', 'stack'),
+	'deprecations' => env('LOG_DEPRECATIONS_CHANNEL', 'null'),
 
 	'channels' => [
 		'stack' => [
@@ -69,6 +70,12 @@ return [
 		'null' => [
 			'driver' => 'monolog',
 			'handler' => NullHandler::class,
+		],
+
+		'deprecations' => [
+			'driver' => 'single',
+			'path' => storage_path('logs/php-deprecations.log'),
+			'level' => 'debug',
 		],
 
 		'emergency' => [

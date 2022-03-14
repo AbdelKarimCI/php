@@ -3,135 +3,63 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreProduitRequest;
+use App\Http\Requests\UpdateProduitRequest;
 use App\Http\Resources\ProduitResource;
 use App\Models\Produit;
-use App\Services\DtoMapper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class ProduitController extends Controller
 {
-    public function index()
+    protected function routePrefix(): string
     {
-        $produits = Produit::orderBy('designation')->get();
+        return 'api.';
+    }
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $produits = Produit::query()
+            ->when($request->string('search')->toString(), function ($query, $search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('designation', 'like', "%{$search}%")
+                        ->orWhere('reference', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('reference')
+            ->paginate($request->integer('per_page', 15))
+            ->withQueryString();
 
         return ProduitResource::collection($produits);
     }
 
-    public function show($reference)
+    public function store(StoreProduitRequest $request): Response
     {
-        if (empty($reference)) {
-            return $this->badRequest("Reference requise.");
-        }
+        $produit = Produit::create($request->validated());
 
-        $produit = $this->findByReference($reference);
-        if (!$produit) {
-            return $this->notFound("Produit introuvable.");
-        }
-
-        return new ProduitResource($produit);
-    }
-
-    public function store(Request $request)
-    {
-        $data = DtoMapper::produitFromPayload($this->payload($request));
-
-        $validator = Validator::make($data, [
-            'reference' => 'required|max:50|unique:produits,reference',
-            'designation' => 'required|max:100',
-            'prix_unitaire' => 'required|numeric|min:0',
-        ]);
-
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        $produit = Produit::create($data);
-
-        return (new ProduitResource($produit))
+        return ProduitResource::make($produit)
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url('api/produits/' . $produit->reference));
+            ->header('Location', route($this->routePrefix() . 'produits.show', $produit));
     }
 
-    public function update(Request $request, $reference)
+    public function show(Produit $produit): ProduitResource
     {
-        $data = DtoMapper::produitFromPayload($this->payload($request));
-
-        if (!empty($data['reference']) && !empty($reference) && strcasecmp($data['reference'], $reference) !== 0) {
-            return $this->badRequest("La reference de l'URL ne correspond pas au corps de la requete.");
-        }
-
-        $data['reference'] = empty($reference)
-            ? $data['reference']
-            : $reference;
-
-        if (empty($data['reference'])) {
-            return $this->badRequest("Reference requise.");
-        }
-
-        $produit = $this->findByReference($data['reference']);
-        if (!$produit) {
-            return $this->notFound("Produit introuvable.");
-        }
-
-        $validator = Validator::make($data, [
-            'reference' => 'required|max:50|unique:produits,reference,' . $produit->id,
-            'designation' => 'required|max:100',
-            'prix_unitaire' => 'required|numeric|min:0',
-        ]);
-
-        if ($validator->fails()) {
-            return $this->badRequest($validator->errors()->first());
-        }
-
-        $produit->fill([
-            'reference' => $data['reference'],
-            'designation' => $data['designation'],
-            'prix_unitaire' => $data['prix_unitaire'],
-        ]);
-        $produit->save();
-
-        return new ProduitResource($produit);
+        return ProduitResource::make($produit);
     }
 
-    public function destroy($reference)
+    public function update(UpdateProduitRequest $request, Produit $produit): ProduitResource
     {
-        if (empty($reference)) {
-            return $this->badRequest("Reference requise.");
-        }
+        $produit->update($request->validated());
 
-        $produit = $this->findByReference($reference);
-        if ($produit) {
-            $produit->delete();
-        }
-
-        return response()->json(null, 204);
+        return ProduitResource::make($produit);
     }
 
-    protected function payload(Request $request)
+    public function destroy(Produit $produit): Response
     {
-        $content = $request->json()->all();
+        $produit->delete();
 
-        if (empty($content)) {
-            $content = $request->all();
-        }
-
-        return $content;
-    }
-
-    protected function findByReference($reference)
-    {
-        return Produit::where('reference', $reference)->first();
-    }
-
-    protected function badRequest($message)
-    {
-        return response()->json(['message' => $message], 400);
-    }
-
-    protected function notFound($message)
-    {
-        return response()->json(['message' => $message], 404);
+        return response()->noContent();
     }
 }

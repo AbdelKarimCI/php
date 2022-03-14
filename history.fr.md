@@ -2,6 +2,18 @@
 
 Ce document présente les principaux commits du dépôt php.
 
+## Chronologie
+
+### 2022-03-14 | 9.0
+- Message : Mise à niveau vers Laravel 9.0 + PHP 8.1
+- Contexte (extrait du README) : Suite de facturation Laravel 9 (statuts basés sur des enums PHP 8.1, SPA de bureau Vue, commande artisan interactive) couvrant le back-office web, l’API REST, ainsi que les applications de bureau et console.
+- Points forts :
+  - Montée de version du cœur vers `laravel/framework ^9.0`, `laravel/ui ^4.0`, `guzzlehttp/guzzle ^7.4`, `spatie/laravel-ignition`, avec prise en charge de PHP 8.1.
+  - API réécrite avec `Route::apiResource`, des FormRequests, des JsonResources, des scoped bindings et une compatibilité simultanée avec des charges utiles snake_case et PascalCase.
+  - Nouveau `App\Enums\FactureStatus`, migrations modernisées (`foreignId`, colonnes de statut/paiement) et factories rafraîchies pour chaque agrégat.
+  - Back-office remis à neuf (formulaire de facture propulsé par Vue), SPA `/desktop` (Vue 2 + Axios) utilisant `desktop/api/*`, commande console interactive `billing:interactive`.
+  - README et historique mis à jour (FR/EN/AR) pour documenter les quatre types d’applications et les nouveaux flux de travail.
+
 ### 2020-09-15 | 8.0
 - Message : Passage a Laravel 8.0 + PHP >= 7.3
 - Contexte (extrait du README) : Application Laravel 8.0 (HTTP client fluent, rate limiter personnalise, maintenance avec secret, job batching, Mix 5) reproduisant les projets .NET `WebApiApp` et `WebFormsApp`.
@@ -10,8 +22,6 @@ Ce document présente les principaux commits du dépôt php.
   - Middleware `TrustHosts`, `PreventRequestsDuringMaintenance`, secrets `php artisan down --secret` et support des batchs de jobs `Bus::batch()`.
   - Mail failover (SMTP -> log), client HTTP fluent propulse par Guzzle 7, dependance `laravel/ui ^3.0` et modele `App\Models\User` avec `HasFactory`.
   - Front-end mis a niveau (Bootstrap 4.5.2, Mix 5, Vue 2.6.12, Axios 0.21) et documentation portfolio synchronisee.
-
-## Chronologie
 
 ### 2020-03-17 | 7.0
 - Message : Passage à Laravel 7.0 + PHP >= 7.2.5

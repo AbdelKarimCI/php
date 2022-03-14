@@ -27,6 +27,8 @@ class FacturePageController extends Controller
                 ];
             });
 
-        return view('factures.index', ['factures' => $factures]);
+        return view('front.factures.index', ['factures' => $factures]);
     }
 }
+
+

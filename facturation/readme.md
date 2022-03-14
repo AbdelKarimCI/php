@@ -1,123 +1,106 @@
-## Facturation Laravel 8.0
+# Facturation Laravel 9.0
 
-Application Laravel 8.0 (sortie 2020-09-08) qui reproduit les projets .NET `WebApiApp` (API REST securisee) et `WebFormsApp` (consultation de factures) sur MySQL. Cette iteration exploite PHP >= 7.3, Laravel Mix 5, Vue 2.6.12 et les nouveautes du framework (HTTP client fluent, rate limiting personnalise, maintenance avec secret, job batching).
+Application de facturation mise à jour pour PHP 8.1 et Laravel 9. Elle rassemble quatre types d’applications autour du même domaine métier :
 
-### Nouveautes clefs
-- **Noyau Laravel 8** : dependances mises a jour (`laravel/framework ^8.0`, `laravel/ui ^3.0`, `laravel/tinker ^2.0`, `guzzlehttp/guzzle ^7.0`, `fruitcake/laravel-cors ^2.0`). Les routes emploient la syntaxe `[Controller::class, 'methode']`, `RouteServiceProvider` active `RateLimiter::for('api', ...)` et la pagination Bootstrap 4 via `Paginator::useBootstrap()`.
-- **Maintenance et operations** : nouveaux middleware `TrustHosts` et `PreventRequestsDuringMaintenance`, support du secret de maintenance (`php artisan down --secret=mon-secret`) et compatibilite avec les commandes de job batching (`Bus::batch()` disponible pour regrouper notifications ou traitements).
-- **Infrastructure applicative** : mail multi-transport avec failover (SMTP -> log), HTTP client fluent (`Http::`), `QUEUE_FAILED_DRIVER=database` dans `.env.example`, factories PSR-4 sous `Database\Factories` et seeders classes sous `Database\Seeders`.
-- **Front-end modernise** : Laravel Mix 5, Bootstrap 4.5.2, Vue 2.6.12, Axios 0.21, Sass 1.26, watcher `npm run watch` et serveur a chaud `npm run hot`.
-- **Qualite et debug** : PHPUnit 9.3, Collision 5 pour les tests, FakerPHP 1.9, middleware `password.confirm` et `verified` conserves, modele utilisateur deplace vers `App\Models\User` avec `HasFactory`.
+- interface web back-office (Blade + Bootstrap 4) pour gérer clients, produits, factures et lignes.
+- API REST modernisée (resources JSON, validation FormRequest, route model binding sur identifiants métiers).
+- application bureau dans le navigateur (`/desktop`) construite avec Vue 2 + Axios consommant des endpoints dédiés.
+- outil console `php artisan billing:interactive` pour administrer les données depuis le terminal.
 
-### Prerequis
-- PHP 7.3+ avec les extensions `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
-- Composer 1.10+
-- Node.js 12+ et NPM pour compiler les assets (Laravel Mix 5).
-- MySQL 5.6+ (ou MariaDB compatible).
+Les statuts de facture utilisent un `enum` PHP 8.1 (`App\Enums\FactureStatus`) et sont persistés en base (`etat`, `date_paiement`).
 
-### Installation
-1. Installer les dependances PHP :
-   ```bash
-   composer install
-   ```
-2. Copier l'environnement et generer la cle :
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   Renseigner `APP_URL`, les variables `DB_*`, les pilotes cache/queue et eventuellement le secret de maintenance `APP_MAINTENANCE_SECRET` (utilise avec `php artisan down`).
-3. (Optionnel) Installer les dependances front-end et compiler les assets :
-   ```bash
-   npm install
-   npm run dev
-   ```
-4. Creer la base puis executer migrations et seeds :
-   ```bash
-   php artisan migrate --seed
-   ```
-5. (Si necessaire) publier le lien symbolique vers `storage` :
-   ```bash
-   php artisan storage:link
-   ```
-6. Creer un compte pour l'authentification HTTP Basic des routes `api/*` :
-   ```bash
-   php artisan tinker
-   >>> App\Models\User::create([
-   ...     'name' => 'admin',
-   ...     'email' => 'admin@example.test',
-   ...     'password' => Hash::make('motdepasse'),
-   ... ]);
-   ```
+## Nouveautés
+- Compatibilité PHP ^8.1 et framework `laravel/framework ^9.0` (`laravel/ui ^4.0`, `guzzlehttp/guzzle ^7.4`, `spatie/laravel-ignition`).
+- Modèles enrichis (`HasFactory`, casts typés, clé de routage sur les attributs métiers) et nouvelles factories pour tous les agrégats.
+- Migrations modernisées (`foreignId`, cascade/restrict explicites) + ajout des colonnes `etat` / `date_paiement`.
+- API réécrite avec `apiResource`, `FormRequest`, `JsonResource` et `Route::scopeBindings()` (prise en charge snake_case / PascalCase via `DtoMapper`).
+- Vue dynamique pour la saisie de facture (`resources/js/components/FactureForm.vue`) et bureau interactif (`DesktopApp.vue`).
+- Groupe de routes `desktop/api/*` protégé par session (auth + verified) pour le SPA Vue.
+- Commande artisan interactive couvrant CRUD complet et création de facture multi-lignes.
+- README et historiques revisités (FR/EN/AR) + navigation Bootstrap adaptée aux nouveaux écrans.
+
+## Prérequis
+- PHP 8.1 avec extensions `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
+- Composer 2.x.
+- Node.js 14+ et npm pour compiler les assets (Laravel Mix 6).
+- MySQL 5.7+ ou MariaDB équivalent.
+
+## Installation
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate --seed
+npm install
+npm run dev # ou npm run build pour la production
+```
+
+Créez un utilisateur HTTP Basic / session pour accéder à l’API ou au back-office :
+```bash
+php artisan tinker
+>>> App\Models\User::create([
+...     'name' => 'admin',
+...     'email' => 'admin@example.test',
+...     'password' => 'secret-password',
+... ]);
+```
 
 ### Lancement
 ```bash
 php artisan serve
 ```
-Interface web : `http://localhost:8000` (liste des factures) et tableau de bord `/home` protege par `auth` + `verified`.
+- Web back-office : `http://localhost:8000/factures` (auth + email vérifiée recommandée).
+- SPA bureau : `http://localhost:8000/desktop`.
+- API REST : `http://localhost:8000/api/*` (HTTP Basic ou comptes API historiques).
 
-### API REST (equivalent `WebApiApp`)
-Les routes restent protegees par HTTP Basic (`auth.basic`). Les payloads JSON acceptent toujours les proprietes PascalCase via les API Resources (`JsonResource::withoutWrapping()`).
+## Applications incluses
+### Web back-office
+- CRUD complet clients/produits/factures + gestion détaillée des lignes avec recalcul automatique des totaux.
+- Statuts visualisés via badges (`Brouillon`, `Envoyée`, `Payée`, `Annulée`).
+- Formulaire Vue autonome pour composer les factures (ajout/retrait dynamique de lignes, calcul des totaux).
 
-| Methode & Route | Description |
+### API REST
+- `Route::apiResource` avec route-model binding (`Client::getRouteKeyName()` => identifiant, etc.).
+- Réponses uniformisées grâce aux resources (`ClientResource`, `ProduitResource`, `FactureResource`, `DetailFactureResource`).
+- Validation `FormRequest` (admission snake_case / PascalCase). Un exemple ?
+  ```bash
+  curl -u admin:secret -H "Content-Type: application/json" \
+       -d '{"Numero":"FA-2022-001","Client_Id":1,"Details":[{"ProduitReference":"PR001","Quantite":2,"PrixUnitaire":199}]}' \
+       http://localhost:8000/api/factures
+  ```
+
+| Méthode & route | Description |
 | --------------- | ----------- |
-| `GET /api/clients` | Liste des clients |
-| `GET /api/clients/{identifiant}` | Detail d'un client |
-| `POST /api/clients` | Creation d'un client |
-| `PUT /api/clients/{identifiant}` | Mise a jour d'un client |
-| `DELETE /api/clients/{identifiant}` | Suppression d'un client |
+| `GET /api/clients` | Liste paginée des clients |
+| `POST /api/clients` | Création d’un client |
 | `GET /api/produits` | Liste des produits |
-| `GET /api/produits/{reference}` | Detail d'un produit |
-| `POST /api/produits` | Creation d'un produit |
-| `PUT /api/produits/{reference}` | Mise a jour d'un produit |
-| `DELETE /api/produits/{reference}` | Suppression d'un produit |
-| `GET /api/factures` | Liste complete (client + lignes) |
-| `GET /api/factures/{numero}` | Detail d'une facture |
-| `POST /api/factures` | Creation d'une facture et de ses lignes |
-| `PUT /api/factures/{numero}` | Mise a jour complete d'une facture |
-| `DELETE /api/factures/{numero}` | Suppression d'une facture |
-| `GET /api/factures/{numero}/details` | Lignes d'une facture |
-| `GET /api/factures/{numero}/details/{reference}` | Ligne specifique |
-| `POST /api/factures/{numero}/details` | Ajout d'une ligne |
-| `PUT /api/factures/{numero}/details/{reference}` | Mise a jour d'une ligne |
-| `DELETE /api/factures/{numero}/details/{reference}` | Suppression d'une ligne |
+| `POST /api/produits` | Création d’un produit |
+| `GET /api/factures` | Liste paginée (filtrable par statut/client/date) |
+| `POST /api/factures` | Création d’une facture et de ses lignes |
+| `PUT /api/factures/{numero}` | Mise à jour intégrale (statut, lignes, dates) |
+| `DELETE /api/*` | Suppression des entités |
+| `GET /api/factures/{numero}/details` | Lignes de la facture |
 
-### Structure fonctionnelle
-- `routes/*.php` : routes web/API/console/broadcast distinctes, syntaxe `Controller::class`, throttle `api` a 60 requetes/minute liee a l'utilisateur ou l'IP.
-- `app/Http/Kernel` : middleware globaux (`TrustHosts`, `TrustProxies`, `HandleCors`, `PreventRequestsDuringMaintenance`, `TrimStrings`, `ConvertEmptyStringsToNull`) et alias `password.confirm`, `verified`.
-- `app/Models` : modele `User` compatible verification d'email et factories, autres modeles metiers (`Client`, `Produit`, `Facture`) conservent la logique historique.
-- `config/mail.php` : transport `failover` (smtp + log) et pige multi-environnements.
-- `database/seeders` : seeds regroupes avec suspension reactive des cles et appels classes.
-- `tests` : PHPUnit 9, Collision 5, configuration SQLite en memoire via `phpunit.xml`.
+### Bureau interactif (`/desktop`)
+- Vue 2 + Axios (assets compilés via `resources/js/desktop.js`).
+- Tableaux clients/produits/factures, formulaires simplifiés, actions rapides (marquer payé, afficher lignes).
+- Endpoints dédiés `desktop/api/*` (session + CSRF) réutilisant la logique API.
 
-### Maintenance et jobs
-- Activer un secret de maintenance :
-  ```bash
-  php artisan down --secret="portfolio-secret"
-  ```
-  Les deployments peuvent ensuite tester via `https://app.test/portfolio-secret`.
-- Les batchs de jobs sont disponibles :
-  ```php
-  Bus::batch([new RecalculFactures, new EnvoyerSynthese])->onQueue('long')->allowFailures();
-  ```
-  Utiliser les callbacks `->then()` / `->catch()` pour declencher des notifications.
+### Console
+```
+php artisan billing:interactive
+```
+Fonctions : lister/ajouter/supprimer clients et produits, créer une facture multi-lignes, marquer une facture payée. Utilise `SymfonyStyle` pour une navigation fluide.
 
-### Tests et verifications
-- Lancer PHPUnit :
-  ```bash
-  ./vendor/bin/phpunit
-  ```
-- Exemple de verification cURL :
-  ```bash
-  curl -u admin:motdepasse http://localhost:8000/api/factures
-  ```
-- Validation rapide :
-  ```bash
-  php -l app/Models/Facture.php
-  ```
+## Tests et vérifications
+```bash
+php artisan test           # si vous ajoutez vos propres tests
+php -l app/Models/Facture.php
+php artisan billing:interactive --help
+```
 
-### Notes
-- Les totaux de facture sont recalcules apres chaque modification (facture ou detail).
-- Les controlleurs acceptent encore PascalCase ou snake_case via `DtoMapper::normalizePayload`.
-- `fruitcake/laravel-cors` gere les en-tetes CORS ; adaptez `config/cors.php` selon vos domaines.
-- L'alias `Http` (client fluent) simplifie les integratons externes (`Http::retry()->timeout()`).
-- Pensez a executer `npm run prod` avant packaging afin de tirer parti de la compilation Mix 5.
+## Notes
+- Totaux de facture recalculés après chaque mutation (`Facture::recalculateTotal`).
+- Les ressources conservent la compatibilité ascendante (clés PascalCase du legacy .NET conservées en miroir).
+- `Route::scopeBindings()` garantit la cohérence des liaisons enfant (detail + facture).
+- Pensez à importer `database/seeders` pour disposer d’un jeu de données illustrant tous les statuts.

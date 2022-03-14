@@ -2,6 +2,16 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+### 2022-03-14 | 9.0
+- Message: Upgrade to Laravel 9.0 + PHP 8.1
+- Context (from README): Laravel 9 billing suite (PHP 8.1 enum-based statuses, Vue desktop SPA, interactive artisan command) covering web back-office, REST API, desktop and console apps.
+- Highlights:
+  - Core bump to `laravel/framework ^9.0`, `laravel/ui ^4.0`, `guzzlehttp/guzzle ^7.4`, `spatie/laravel-ignition` with PHP 8.1 support.
+  - API rewritten with `Route::apiResource`, FormRequests, JsonResources, scoped bindings, and dual snake_case / PascalCase payload support.
+  - New `App\Enums\FactureStatus`, modern migrations (`foreignId`, status/payment columns), refreshed factories for every aggregate.
+  - Back-office refreshed (Vue-driven invoice form), `/desktop` SPA (Vue 2 + Axios) using `desktop/api/*`, interactive console command `billing:interactive`.
+  - README + history updated (FR/EN/AR) to document the four application types and new workflows.
+
 ### 2020-09-15 | 8.0
 - Message: Upgrade to Laravel 8.0 + PHP >= 7.3
 - Context (from README): Laravel 8.0 application (fluent HTTP client, configurable rate limiting, maintenance secrets, job batching, Mix 5) mirroring the .NET WebApiApp and WebFormsApp projects.

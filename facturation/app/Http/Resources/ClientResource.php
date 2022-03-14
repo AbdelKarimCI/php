@@ -2,22 +2,20 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
-
-class ClientResource extends JsonResource
+class ClientResource extends NormalizedJsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array<string, mixed>
-     */
-    public function toArray($request)
+    public function toArray($request): array
     {
-        return [
-            'Identifiant' => $this->identifiant,
-            'Nom' => $this->nom,
-            'Email' => $this->email,
-        ];
+        return $this->withCaseVariants([
+            'id' => $this->id,
+            'identifiant' => $this->identifiant,
+            'nom' => $this->nom,
+            'email' => $this->email,
+            'created_at' => optional($this->created_at)->toIso8601String(),
+            'updated_at' => optional($this->updated_at)->toIso8601String(),
+            'links' => [
+                'self' => route('api.clients.show', $this->resource),
+            ],
+        ]);
     }
 }

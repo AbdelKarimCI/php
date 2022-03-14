@@ -2,30 +2,27 @@
 
 namespace App\Http\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
+use App\Enums\FactureStatus;
 
-class FactureResource extends JsonResource
+class FactureResource extends NormalizedJsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array<string, mixed>
-     */
-    public function toArray($request)
+    public function toArray($request): array
     {
-        $details = DetailFactureResource::collection($this->details);
-
-        return [
-            'Numero' => $this->numero,
-            'DateEmission' => $this->date_emission
-                ? $this->date_emission->toIso8601String()
-                : null,
-            'Client' => $this->client
-                ? (new ClientResource($this->client))->toArray($request)
-                : null,
-            'Details' => $details->resolve($request),
-            'TotalHT' => (float) $this->total_ht,
-        ];
+        return $this->withCaseVariants([
+            'id' => $this->id,
+            'numero' => $this->numero,
+            'date_emission' => optional($this->date_emission)->toDateString(),
+            'client_id' => $this->client_id,
+            'client' => ClientResource::make($this->whenLoaded('client')),
+            'etat' => $this->etat instanceof FactureStatus ? $this->etat->value : $this->etat,
+            'etat_label' => $this->etat instanceof FactureStatus ? $this->etat->label() : null,
+            'etat_color' => $this->etat instanceof FactureStatus ? $this->etat->color() : null,
+            'date_paiement' => optional($this->date_paiement)->toDateString(),
+            'total_ht' => (float) $this->total_ht,
+            'details' => DetailFactureResource::collection($this->whenLoaded('details')),
+            'links' => [
+                'self' => route('api.factures.show', $this->resource),
+            ],
+        ]);
     }
 }
