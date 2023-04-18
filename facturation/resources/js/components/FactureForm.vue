@@ -129,7 +129,9 @@ export default {
         },
     },
     methods: {
-        emptyDetail() {\n            return {\n                uid: this.uuid(),
+        emptyDetail() {
+            return {
+                uid: this.uuid(),
                 produit_reference: '',
                 designation: '',
                 quantite: 1,
@@ -137,7 +139,12 @@ export default {
                 total_ligne: 0,
             };
         },
-        normalizeDetail(detail) {\n            const line = this.emptyDetail();\n            return {\n                ...line,\n                uid: this.uuid(),
+        normalizeDetail(detail) {
+            const line = this.emptyDetail();
+
+            return {
+                ...line,
+                uid: detail.uid ?? this.uuid(),
                 produit_reference: detail.produit_reference ?? '',
                 designation: detail.designation ?? '',
                 quantite: Number(detail.quantite ?? 1),
@@ -172,7 +179,16 @@ export default {
             this.form.details.forEach(this.recalculate);
             this.submitting = true;
             event.target.submit();
-        },\n        uuid() {\n            if (window.crypto?.randomUUID) {\n                return window.crypto.randomUUID();\n            }\n\n            return detail--;\n        },\n    },\n};
+        },
+        uuid() {
+            if (window.crypto?.randomUUID) {
+                return window.crypto.randomUUID();
+            }
+
+            return Math.random().toString(36).slice(2, 10);
+        },
+    },
+};
 </script>
 
 <style scoped>

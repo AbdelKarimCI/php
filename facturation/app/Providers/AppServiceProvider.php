@@ -18,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
         JsonResource::withoutWrapping();
-        Paginator::useBootstrap();
+        Paginator::useBootstrapFive();
     }
 
     /**

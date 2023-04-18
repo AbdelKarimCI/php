@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('scripts')
-    <script src="{{ asset('js/desktop.js') }}" defer></script>
+    @vite('resources/js/desktop.js')
 @endpush
 
 @section('content')

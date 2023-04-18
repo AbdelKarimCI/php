@@ -16,22 +16,16 @@ class ClientTableSeeder extends Seeder
     {
         Client::truncate();
 
-        Client::create([
-            'identifiant' => 'CL001',
-            'nom' => 'Societe Alpha',
-            'email' => 'contact@societe-alpha.test',
-        ]);
+        $clients = [
+            ['identifiant' => 'CL001', 'nom' => 'Société Alpha', 'email' => 'contact@societe-alpha.test'],
+            ['identifiant' => 'CL002', 'nom' => 'Entreprise Beta', 'email' => 'info@entreprise-beta.test'],
+            ['identifiant' => 'CL003', 'nom' => 'Client Gamma', 'email' => 'gamma@example.test'],
+            ['identifiant' => 'CL004', 'nom' => 'Collectivité Delta', 'email' => 'delta@collectivite.test'],
+            ['identifiant' => 'CL005', 'nom' => 'Agence Epsilon', 'email' => 'contact@agence-epsilon.test'],
+        ];
 
-        Client::create([
-            'identifiant' => 'CL002',
-            'nom' => 'Entreprise Beta',
-            'email' => 'info@entreprise-beta.test',
-        ]);
-
-        Client::create([
-            'identifiant' => 'CL003',
-            'nom' => 'Client Gamma',
-            'email' => 'gamma@example.test',
-        ]);
+        foreach ($clients as $client) {
+            Client::create($client);
+        }
     }
 }

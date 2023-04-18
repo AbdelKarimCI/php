@@ -2,6 +2,15 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+### 2023-04-18 | 10.0
+- Message: Upgrade to Laravel 10 + PHP 8.2 (Vite, Bootstrap 5, richer console, API test suite)
+- Context (from README): Laravel 10 billing suite (Vite + Bootstrap 5, PHP 8.2 enum, Vue desktop SPA, extended artisan command) covering web, API, desktop and console.
+- Highlights:
+  - Upgrade to PHP ^8.2 and `laravel/framework ^10.0` with refreshed dependencies (`laravel/ui ^4.2`, `guzzlehttp/guzzle ^7.7`, `spatie/laravel-ignition ^2.0`, PHPUnit 10).
+  - Switched from Laravel Mix to Vite (`laravel-vite-plugin`), ESM assets (`resources/js/app.js`, `resources/js/desktop.js`) and `@vite` directives, Bootstrap 5 UI refresh.
+  - `billing:interactive` console command rewritten with `#[AsCommand]`, now supporting edit/delete of invoice lines plus client/product updates.
+  - New end-to-end API scenario `tests/Feature/BillingApiTest` exercising CRUD (client → product → invoice → detail) under HTTP Basic auth.
+  - Seeders refreshed (2023 identifiers) and documentation synced (README FR/EN/AR + portfolio notes).
 ### 2022-03-14 | 9.0
 - Message: Upgrade to Laravel 9.0 + PHP 8.1
 - Context (from README): Laravel 9 billing suite (PHP 8.1 enum-based statuses, Vue desktop SPA, interactive artisan command) covering web back-office, REST API, desktop and console apps.
@@ -261,5 +270,3 @@ Initial Laravel 5.0 implementation (PHP 5.6) providing the REST API and invoice 
 
 - Follow the same installation steps (composer install, `.env`, `php artisan key:generate`, migrations, seed, create Basic-auth user).
 - REST endpoints, structure, tests, and notes remain identical to the later releases.
-
-

@@ -4,6 +4,15 @@
 
 ## التسلسل الزمني
 
+### 2023-04-18 | 10.0
+- الرسالة: ترقية إلى Laravel 10 وPHP 8.2 (Vite، Bootstrap 5، أوامر طرفية أغنى، مجموعة اختبارات API).
+- السياق (من README): حزمة فوترة Laravel 10 (Vite + Bootstrap 5، تعداد PHP 8.2، تطبيق سطح مكتب مبني بـ Vue، أمر artisan موسّع) تغطي الويب وواجهة API وسطح المكتب والطرفية.
+- أبرز النقاط:
+  - الترقية إلى PHP ^8.2 وإطار `laravel/framework ^10.0` مع تحديث التبعيات (`laravel/ui ^4.2`، `guzzlehttp/guzzle ^7.7`، `spatie/laravel-ignition ^2.0`، PHPUnit 10).
+  - الانتقال من Laravel Mix إلى Vite (`laravel-vite-plugin`) مع أصول ESM (`resources/js/app.js`، `resources/js/desktop.js`) وتوجيهات `@vite` وواجهة Bootstrap 5 محدّثة.
+  - إعادة كتابة أمر الطرفية `billing:interactive` باستخدام `#[AsCommand]` مع دعم تعديل/حذف أسطر الفواتير وتحديث العملاء والمنتجات.
+  - سيناريو API متكامل جديد `tests/Feature/BillingApiTest` يغطي دورة CRUD كاملة (عميل → منتج → فاتورة → تفصيل) بمصادقة HTTP Basic.
+  - تحديث بيانات التهيئة (Seeders) للعملاء والمنتجات بمعرّفات 2023 ومزامنة التوثيق (README باللغات FR/EN/AR مع ملاحظات portfolio).
 ### 2022-03-14 | 9.0
 - الرسالة: الترقية إلى Laravel 9.0 + PHP 8.1
 - السياق (من README): جناح فوترة Laravel 9 (حالات مبنية على تعدادات PHP 8.1، تطبيق سطح مكتب Vue أحادي الصفحة، أمر Artisan تفاعلي) يغطي المكتب الخلفي على الويب، واجهة REST البرمجية، وتطبيقات سطح المكتب والكونسول.

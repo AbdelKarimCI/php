@@ -1,21 +1,22 @@
-window._ = require('lodash');
+import _ from 'lodash';
+import axios from 'axios';
+import 'bootstrap/dist/js/bootstrap.bundle';
 
-window.Popper = require('popper.js').default;
-window.$ = window.jQuery = require('jquery');
+window._ = _;
 
-require('bootstrap');
-
-window.axios = require('axios');
-
+window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 // import Echo from 'laravel-echo';
-
-// window.Pusher = require('pusher-js');
-
+// import Pusher from 'pusher-js';
+// window.Pusher = Pusher;
 // window.Echo = new Echo({
 //     broadcaster: 'pusher',
-//     key: process.env.MIX_PUSHER_APP_KEY,
-//     cluster: process.env.MIX_PUSHER_APP_CLUSTER,
-//     forceTLS: true
+//     key: import.meta.env.VITE_PUSHER_APP_KEY,
+//     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER ?? 'mt1',
+//     wsHost: import.meta.env.VITE_PUSHER_HOST ?? `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
+//     wsPort: Number(import.meta.env.VITE_PUSHER_PORT ?? 80),
+//     wssPort: Number(import.meta.env.VITE_PUSHER_PORT ?? 443),
+//     forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https',
+//     enabledTransports: ['ws', 'wss'],
 // });

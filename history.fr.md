@@ -4,6 +4,15 @@ Ce document présente les principaux commits du dépôt php.
 
 ## Chronologie
 
+### 2023-04-18 | 10.0
+- Message : Montée de version Laravel 10 + PHP 8.2 (Vite, Bootstrap 5, console enrichie, tests API)
+- Contexte (extrait du README) : Suite de facturation Laravel 10 (Vite + Bootstrap 5, enum PHP 8.2, SPA bureau Vue, commande artisan étendue) couvrant back-office, API, bureau et console.
+- Points forts :
+  - Migration vers PHP ^8.2 et `laravel/framework ^10.0` avec mise à jour des dépendances (`laravel/ui ^4.2`, `guzzlehttp/guzzle ^7.7`, `spatie/laravel-ignition ^2.0`, PHPUnit 10).
+  - Passage de Laravel Mix à Vite (`laravel-vite-plugin`), assets ESM (`resources/js/app.js`, `resources/js/desktop.js`) et vues `@vite`, adoption de Bootstrap 5.
+  - Commande artisan `billing:interactive` modernisée (`#[AsCommand]`) : édition/suppression des lignes, mise à jour clients/produits, suppression facture.
+  - Nouveau test `tests/Feature/BillingApiTest` couvrant CRUD complet (client → produit → facture → détail) via API authentifiée.
+  - Seeders clients/produits remis à jour (références 2023) et README/documentation synchronisés (FR/EN/AR + portfolio).
 ### 2022-03-14 | 9.0
 - Message : Mise à niveau vers Laravel 9.0 + PHP 8.1
 - Contexte (extrait du README) : Suite de facturation Laravel 9 (statuts basés sur des enums PHP 8.1, SPA de bureau Vue, commande artisan interactive) couvrant le back-office web, l’API REST, ainsi que les applications de bureau et console.
