@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\FactureStatus;
 use App\Models\Client;
 use App\Models\Facture;
-use App\Models\Produit;
+use App\Services\Billing\FactureService;
 use Illuminate\Validation\Rule;
 
 class UpdateFactureRequest extends BillingFormRequest
@@ -49,23 +49,6 @@ class UpdateFactureRequest extends BillingFormRequest
 
     public function sanitizedDetails(): array
     {
-        $details = $this->input('details', []);
-
-        return collect($details)->map(function (array $detail) {
-            $produit = Produit::where('reference', $detail['produit_reference'])->first();
-
-            $designation = $detail['designation'] ?? $produit?->designation;
-            $prix = (float) $detail['prix_unitaire'];
-            $quantite = (int) $detail['quantite'];
-
-            return [
-                'produit_reference' => $detail['produit_reference'],
-                'designation' => $designation,
-                'prix_unitaire' => $prix,
-                'quantite' => $quantite,
-                'total_ligne' => round($prix * $quantite, 2),
-                'produit_id' => $produit?->id,
-            ];
-        })->all();
+        return app(FactureService::class)->normalizeDetails($this->input('details', []));
     }
 }

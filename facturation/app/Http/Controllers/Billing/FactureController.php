@@ -9,14 +9,16 @@ use App\Http\Requests\UpdateFactureRequest;
 use App\Models\Client;
 use App\Models\Facture;
 use App\Models\Produit;
+use App\Services\Billing\FactureService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class FactureController extends Controller
 {
+    public function __construct(private readonly FactureService $factureService)
+    {
+    }
+
     public function index(): View
     {
         $factures = Facture::with('client')
@@ -40,19 +42,10 @@ class FactureController extends Controller
 
     public function store(StoreFactureRequest $request): RedirectResponse
     {
-        $facture = DB::transaction(function () use ($request) {
-            $payload = Arr::except($request->validated(), ['details']);
+        $payload = $request->validated();
+        $payload['details'] = $request->sanitizedDetails();
 
-            if (($payload['etat'] ?? null) === FactureStatus::Paid->value && empty($payload['date_paiement'])) {
-                $payload['date_paiement'] = Carbon::now();
-            }
-
-            $facture = Facture::create($payload + ['total_ht' => 0]);
-            $this->syncDetails($facture, $request->sanitizedDetails());
-            $facture->recalculateTotal();
-
-            return $facture;
-        });
+        $facture = $this->factureService->create($payload);
 
         return redirect()
             ->route('factures.show', $facture)
@@ -75,17 +68,10 @@ class FactureController extends Controller
 
     public function update(UpdateFactureRequest $request, Facture $facture): RedirectResponse
     {
-        DB::transaction(function () use ($request, $facture) {
-            $payload = Arr::except($request->validated(), ['details']);
+        $payload = $request->validated();
+        $payload['details'] = $request->sanitizedDetails();
 
-            if (($payload['etat'] ?? $facture->etat?->value) === FactureStatus::Paid->value && empty($payload['date_paiement'])) {
-                $payload['date_paiement'] = Carbon::now();
-            }
-
-            $facture->update($payload);
-            $this->syncDetails($facture, $request->sanitizedDetails());
-            $facture->recalculateTotal();
-        });
+        $this->factureService->update($facture, $payload);
 
         return redirect()
             ->route('factures.show', $facture)
@@ -99,26 +85,6 @@ class FactureController extends Controller
         return redirect()
             ->route('factures.index')
             ->with('status', 'Facture supprimée.');
-    }
-
-    protected function syncDetails(Facture $facture, array $details): void
-    {
-        $facture->details()->delete();
-
-        $facture->details()->createMany(array_map(
-            fn (array $detail) => Arr::only($detail, ['produit_reference', 'designation', 'prix_unitaire', 'quantite', 'total_ligne']),
-            $details
-        ));
-
-        $created = $facture->details()->get();
-
-        foreach ($created as $detail) {
-            $matching = collect($details)->firstWhere('produit_reference', $detail->produit_reference);
-            if ($matching && ! empty($matching['produit_id'])) {
-                $detail->produit()->associate($matching['produit_id']);
-                $detail->save();
-            }
-        }
     }
 
     protected function formView(Facture $facture, FactureStatus $defaultStatus): View

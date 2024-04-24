@@ -4,6 +4,16 @@
 
 ## التسلسل الزمني
 
+### 2024-04-24 | 11.0
+- الرسالة: الترقية إلى Laravel 11 وPHP 8.3 (خدمة نطاق، أمر CRUD، صحة، اختبارات إضافية)
+- السياق (من README): حزمة فوترينغ Laravel 11 (PHP 8.3، خدمة FactureService موحدة، Vite 5، وحدة تحكم تفاعلية وقابلة للبرمجة) تغطي الويب وواجهة API وتطبيق المكتب والكونسول.
+- أبرز النقاط:
+  - تحديث النواة إلى PHP ^8.3 و`laravel/framework ^11.0`، اعتماد bootstrap `Application::configure`، ملفات `public/index.php` و`artisan` الجديدة، مسار `/health` وملف `.env.example` المحسّن (اللغة، المنطقة الزمنية، Vite، إعدادات الجلسة/السجلات).
+  - تحديث تبعيات Composer/NPM (Vite 5، `laravel-vite-plugin ^1.0`، Bootstrap 5.3، Sass 1.71، Guzzle 7.9، Collision 8، Ignition 3، PHPUnit 10.5) مع تفعيل `LOG_STACK` و`SESSION_ENCRYPT`.
+  - خدمة `App\Services\Billing\FactureService` توحّد إنشاء وتحديث الفواتير (معاملات، تسوية الأسطر، إعادة احتساب الإجمالي) للاستخدام عبر الويب وواجهة API وتطبيق المكتب والكونسول.
+  - أمر جديد `php artisan billing:crud` يغطي كامل CRUD (العملاء، المنتجات، الفواتير، تفاصيل الفاتورة) عبر حمولات JSON، مع استمرار الأمر التفاعلي `billing:interactive`.
+  - تعزيز حزمة الاختبارات (`tests/Unit/FactureServiceTest`, `tests/Feature/BillingCrudCommandTest`)، تحديث وثائق README/portfolio باللغات FR/EN/AR، وإتاحة نقطة صحة JSON.
+
 ### 2023-04-18 | 10.0
 - الرسالة: ترقية إلى Laravel 10 وPHP 8.2 (Vite، Bootstrap 5، أوامر طرفية أغنى، مجموعة اختبارات API).
 - السياق (من README): حزمة فوترة Laravel 10 (Vite + Bootstrap 5، تعداد PHP 8.2، تطبيق سطح مكتب مبني بـ Vue، أمر artisan موسّع) تغطي الويب وواجهة API وسطح المكتب والطرفية.
@@ -118,3 +128,7 @@ esources/sass) ونماذج مصادقة معاد تصميمها.
 - الرسالة: إطلاق نسخة Laravel 5.0 للفوترة.
 - السياق (من README): تطبيق Laravel 5.4 (متوافق مع PHP >= 7.1.0) يعيد بناء مشروعي .NET WebApiApp وWebFormsApp باستخدام MySQL.
 - أبرز النقاط من README (PHP 7.1.x، Composer، Mix، MySQL 5.6+، تقسيم ملفات التوجيه).
+
+
+
+

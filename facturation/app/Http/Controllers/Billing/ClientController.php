@@ -29,7 +29,10 @@ class ClientController extends Controller
         return view('clients.index', compact('clients'));
     }
 
-    public function create(): View\n    {\n        return view('clients.create', ['client' => new Client()]);\n    }
+    public function create(): View
+    {
+        return view('clients.create', ['client' => new Client()]);
+    }
 
     public function store(StoreClientRequest $request): RedirectResponse
     {
@@ -69,4 +72,3 @@ class ClientController extends Controller
             ->with('status', 'Client supprimé.');
     }
 }
-

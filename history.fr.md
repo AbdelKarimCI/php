@@ -4,6 +4,16 @@ Ce document présente les principaux commits du dépôt php.
 
 ## Chronologie
 
+### 2024-04-24 | 11.0
+- Message : Passage à Laravel 11 + PHP 8.3 (service de domaine, commande CRUD, santé, tests supplémentaires)
+- Contexte (extrait du README) : Suite de facturation Laravel 11 (PHP 8.3, service FactureService mutualisé, Vite 5, console interactive et scriptable) couvrant web, API, bureau et console.
+- Points forts :
+  - Mise à jour du cœur vers PHP ^8.3 et `laravel/framework ^11.0`, adoption du bootstrap `Application::configure`, nouveaux `public/index.php` / `artisan`, route `/health` et `.env.example` enrichi (locale, fuseau, Vite, session/logs).
+  - Dépendances Composer/NPM actualisées (Vite 5, `laravel-vite-plugin ^1.0`, Bootstrap 5.3, Sass 1.71, Guzzle 7.9, Collision 8, Ignition 3, PHPUnit 10.5) avec paramétrage `LOG_STACK` et `SESSION_ENCRYPT`.
+  - Service `App\Services\Billing\FactureService` mutualisant la création/mise à jour des factures (transactions, normalisation des lignes, recalcul des totaux) pour le web, l’API, le desktop et la console.
+  - Nouvelle commande `php artisan billing:crud` couvrant l’intégralité du CRUD (clients, produits, factures, détails) via charges utiles JSON ; commande interactive `billing:interactive` conservée.
+  - Suite de tests renforcée (`tests/Unit/FactureServiceTest`, `tests/Feature/BillingCrudCommandTest`), documentation README/portfolio mise à jour (FR/EN/AR) et publication d’un endpoint de santé JSON.
+
 ### 2023-04-18 | 10.0
 - Message : Montée de version Laravel 10 + PHP 8.2 (Vite, Bootstrap 5, console enrichie, tests API)
 - Contexte (extrait du README) : Suite de facturation Laravel 10 (Vite + Bootstrap 5, enum PHP 8.2, SPA bureau Vue, commande artisan étendue) couvrant back-office, API, bureau et console.

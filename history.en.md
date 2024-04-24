@@ -2,6 +2,16 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+### 2024-04-24 | 11.0
+- Message: Upgrade to Laravel 11 + PHP 8.3 (shared domain service, CRUD console command, health endpoint, extended tests)
+- Context (from README): Laravel 11 billing suite (PHP 8.3, unified FactureService, Vite 5, interactive and scriptable console) covering web, API, desktop and console apps.
+- Highlights:
+  - Core bump to PHP ^8.3 and `laravel/framework ^11.0`, adoption of `Application::configure`, refreshed `public/index.php` / `artisan`, new `/health` route and enriched `.env.example` (locale, timezone, Vite, session/log).
+  - Dependency refresh (Vite 5, `laravel-vite-plugin ^1.0`, Bootstrap 5.3, Sass 1.71, Guzzle 7.9, Collision 8, Ignition 3, PHPUnit 10.5) plus configurable `LOG_STACK` and `SESSION_ENCRYPT`.
+  - Introduction of `App\Services\Billing\FactureService` to consolidate invoice create/update logic (transactions, line normalisation, total recalculation) across web, API, desktop and console layers.
+  - New `php artisan billing:crud` command enabling full CRUD (clients, products, invoices, details) via JSON payloads alongside the interactive assistant.
+  - Strengthened test coverage (`tests/Unit/FactureServiceTest`, `tests/Feature/BillingCrudCommandTest`), README/portfolio refresh (FR/EN/AR) and publication of a JSON health endpoint.
+
 ### 2023-04-18 | 10.0
 - Message: Upgrade to Laravel 10 + PHP 8.2 (Vite, Bootstrap 5, richer console, API test suite)
 - Context (from README): Laravel 10 billing suite (Vite + Bootstrap 5, PHP 8.2 enum, Vue desktop SPA, extended artisan command) covering web, API, desktop and console.

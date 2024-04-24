@@ -1,27 +1,34 @@
-# Facturation Laravel 10.0
+# Facturation Laravel 11
 
-Suite de facturation complète propulsée par PHP 8.2 et Laravel 10. Elle illustre quatre modes d'exécution autour du même domaine métier : back-office web, API REST, application « bureau » embarquée dans le navigateur et outils console.
+Suite de facturation complète construite avec PHP 8.3 et Laravel 11.0. Le même domaine métier est décliné en quatre applications : back‑office web, API REST, « bureau » embarqué dans le navigateur et outils console. L’objectif est de montrer l’ensemble des cas d’utilisation de l’écosystème Laravel 2024 tout en restant dans la stack historique du dépôt.
 
-- interface web (Blade + Bootstrap 5 + Vite) pour gérer clients, produits, factures et lignes de détail ;
-- API REST riche (resources JSON, FormRequest, route model binding sur identifiants métier, réponses camel/snake/pascal via le `DtoMapper`) ;
-- application bureau (`/desktop`) construite avec Vue 2 + Axios sur des endpoints dédiés `desktop/api/*` ;
-- console `php artisan billing:interactive` couvrant désormais navigation, mise à jour et suppression des lignes de facture.
+## Panorama rapide
+- **Back-office web** : Blade + Bootstrap 5 + Vite, formulaires dynamiques et calcul des totaux en direct.
+- **API REST** : `Route::apiResource`, FormRequest + JsonResource, filtrage par statut/période et binding sur les identifiants métier.
+- **Application bureau** : Vue 2 + Axios montée sur `desktop/api/*`, prête à être empaquetée (Tauri/Electron) si besoin.
+- **Console** : deux commandes complémentaires `billing:interactive` (assistant SymfonyStyle) et `billing:crud` (CRUD scriptable) couvrant clients, produits, factures et lignes de détail.
 
-Les statuts utilisent toujours l’`enum` PHP `App\Enums\FactureStatus` persisté via les colonnes `etat` et `date_paiement`.
+## Nouveautés 2024‑04
+- Migration complète vers **PHP 8.3** et **Laravel 11.0** (bootstrap fluide, nouveau `Application::configure`, `handleRequest()` et `handleCommand()`).
+- Remise à niveau des dépendances : `guzzlehttp/guzzle ^7.9`, `laravel-vite-plugin ^1.0`, Vite 5, Bootstrap 5.3, Sass 1.71, Collision 8, Ignition 3, PHPUnit 10.5.
+- Introduction du service de domaine `App\Services\Billing\FactureService` partagé par le web, l’API, le desktop et la console (transactions + recalcul des totaux).
+- Nouvelle commande `php artisan billing:crud` pour automatiser tous les CRUD (JSON en paramètre, support des détails de facture).
+- Routes santé (`/health`), `.env.example` enrichi (locale, timezone, variables Vite), logging empilable (`LOG_STACK`), session paramétrable (`SESSION_ENCRYPT`, `SESSION_PATH`).
+- Jeux de tests renforcés : `tests/Unit/FactureServiceTest.php` et `tests/Feature/BillingCrudCommandTest.php` s’ajoutent au scénario API existant.
 
-## Nouveautés
-- Montée de version vers PHP ^8.2 et `laravel/framework ^10.0` (avec `laravel/ui ^4.2`, `guzzlehttp/guzzle ^7.7`, `spatie/laravel-ignition ^2.0`, PHPUnit 10).
-- Migration de Laravel Mix vers Vite + `laravel-vite-plugin` et adoption de Bootstrap 5 (bundle Popper intégré, composants modernisés).
-- Assets refactorés en modules ES (`resources/js/app.js`, `resources/js/desktop.js`, bootstrap JS/Vite) et `@vite` dans les vues.
-- Commande artisan `billing:interactive` réécrite avec attribut `#[AsCommand]`, édition/suppression des lignes, mise à jour des clients/produits et gestion complète des factures.
-- Nouveaux jeux de données (`ClientTableSeeder`, `ProduitTableSeeder`) couvrant davantage de cas d’usage et synchronisés avec les références API.
-- Ajout d’un test de recette `tests/Feature/BillingApiTest` simulant le cycle de vie complet Client → Produit → Facture → Detail via l’API (Basic auth).
+## Stack applicative
+### Backend
+- Laravel 11, `Route::scopeBindings()`, guard email vérifié, enum `App\Enums\FactureStatus` persistant (`etat`, `date_paiement`).
+- Requests unifiées (`BillingFormRequest`) compatibles snake_case / PascalCase grâce au mapper historique.
+- Seeders synchronisés (`ClientTableSeeder`, `ProduitTableSeeder`, `FactureTableSeeder`) pour disposer d’un environnement de démo complet.
 
-## Prérequis
-- PHP 8.2 avec `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`.
-- Composer 2.x.
-- Node.js 18+ et npm pour la toolchain Vite.
-- MySQL 5.7+ ou MariaDB équivalent.
+### Front / Desktop
+- Compilation Vite 5 (`@vite('resources/js/...')`), CSS Bootstrap 5.3, Vue 2.7 avec plugin officiel Vite.
+- L’application bureau (`resources/js/components/DesktopApp.vue`) gère création clients/produits, factures, marquage payée et consultation de lignes via API dédiée.
+
+### Console
+- `php artisan billing:interactive` : navigation guidée, transactions automatiques, recalcul total, prompts sécurisés.
+- `php artisan billing:crud` : appel scriptable (JSON) couvrant `clients|produits|factures|details` avec actions `list|show|create|update|delete`.
 
 ## Installation
 ```bash
@@ -30,77 +37,55 @@ composer install
 php artisan key:generate
 php artisan migrate --seed
 npm install
-npm run dev   # Vite en mode développement
-# npm run build pour générer les assets de production
 ```
+- **Mode développement** : `npm run dev` + `php artisan serve`
+- **Build production** : `npm run build`
 
-Créer un utilisateur HTTP Basic / session pour accéder à l’API ou au back-office :
+> L’API REST exploite l’authentification HTTP Basic par défaut. Créez un utilisateur (`php artisan tinker`) ou adaptez la stratégie de sécurité selon vos besoins.
+
+## Points d’accès principaux
+- Back-office : `http://localhost:8000/factures` (auth + e‑mail vérifié).
+- Bureau : `http://localhost:8000/desktop` (sesssion + CSRF).
+- API REST : `http://localhost:8000/api/*` (HTTP Basic).
+- Santé : `http://localhost:8000/health`.
+
+## API REST (extraits)
+| Méthode | Route | Description |
+| ------- | ----- | ----------- |
+| `GET /api/clients` | Liste paginée filtrable (`?search=`). |
+| `POST /api/clients` | Création client (identifiant métier, nom, email). |
+| `PUT /api/clients/{identifiant}` | Mise à jour par identifiant métier (scope binding). |
+| `GET /api/produits` | Catalogue produits. |
+| `POST /api/produits` | Création produit (référence unique, prix HT). |
+| `GET /api/factures` | Filtrage par statut, client, période (`?status=&client=&from=&to=`). |
+| `POST /api/factures` | Création factures + lignes (détails normalisés automatiquement). |
+| `PUT /api/factures/{numero}` | Mise à jour transactionnelle + recalcul total. |
+| `DELETE /api/factures/{numero}` | Suppression. |
+| `GET /api/factures/{numero}/details` | Consultation des lignes (binding scellé). |
+| `POST /api/factures-status/options` | Options d’énumération (valeur + libellé). |
+
+## Console
 ```bash
-php artisan tinker
->>> App\Models\User::create([
-...     'name' => 'admin',
-...     'email' => 'admin@example.test',
-...     'password' => 'secret-password',
-... ]);
-```
-
-### Lancement
-```bash
-php artisan serve
-```
-- Back-office : `http://localhost:8000/factures` (authentification requise, email vérifié recommandé).
-- SPA bureau : `http://localhost:8000/desktop` (session + CSRF).
-- API REST : `http://localhost:8000/api/*` (HTTP Basic ou jetons historiquement configurés).
-
-## Périmètre fonctionnel
-### Web back-office
-- CRUD complet clients / produits / factures, gestion détaillée des lignes et recalcul automatique des totaux.
-- Statuts matérialisés par badges Bootstrap 5 (`Brouillon`, `Envoyée`, `Payée`, `Annulée`).
-- Formulaire Vue autonome pour composer les factures (ajout/retrait dynamique de lignes, calcul des totaux, compatibilité clavier).
-
-### API REST
-- `Route::apiResource` + scoped bindings (`Client::getRouteKeyName()` → identifiant, etc.).
-- Resources unifiées (`ClientResource`, `ProduitResource`, `FactureResource`, `DetailFactureResource`) compatibles avec les charges utiles héritées (.NET).
-- Validation `FormRequest` acceptant aussi bien snake_case que PascalCase grâce au `DtoMapper`.
-  ```bash
-  curl -u admin:secret -H "Content-Type: application/json" \
-       -d '{"Numero":"FA-2023-010","Client_Id":1,"Details":[{"ProduitReference":"PRD001","Quantite":2,"PrixUnitaire":1200}]}' \
-       http://localhost:8000/api/factures
-  ```
-
-| Méthode & route                 | Description                                                  |
-| ------------------------------- | ------------------------------------------------------------ |
-| `GET /api/clients`              | Liste paginée des clients                                   |
-| `POST /api/clients`             | Création ou mise à jour de clients (SEE API)                |
-| `GET /api/produits`             | Liste des produits                                          |
-| `POST /api/produits`            | Création d’un produit                                       |
-| `GET /api/factures`             | Liste filtrable par statut/client/période                   |
-| `POST /api/factures`            | Création d’une facture et de ses lignes                     |
-| `PUT /api/factures/{numero}`    | Mise à jour complète (statut, lignes, dates)                |
-| `DELETE /api/factures/{numero}` | Suppression de facture                                      |
-| `GET /api/factures/{numero}/details` | Lignes pour une facture donnée                         |
-
-### Bureau interactif (`/desktop`)
-- Vue 2 + Axios (entrée unique `resources/js/desktop.js` via Vite).
-- Tableaux clients/produits/factures, formulaires simplifiés, actions rapides (marquer payée, afficher lignes).
-- Endpoints dédiés `desktop/api/*` réutilisant la logique REST (session + CSRF).
-
-### Console
-```
+php artisan billing:crud clients list
+php artisan billing:crud factures create --data='{"numero":"FA-CLI-001","client_id":1,"date_emission":"2024-04-24","details":[{"produit_reference":"PR001","quantite":2,"prix_unitaire":120}]}' 
 php artisan billing:interactive
 ```
-Fonctionnalités : lister / créer / modifier / supprimer clients et produits, créer des factures multi-lignes, ajouter/supprimer une ligne existante, marquer une facture payée, supprimer une facture. L’assistant s’appuie sur `SymfonyStyle` pour une navigation fluide et sur des transactions pour garantir le recalcul des totaux.
+Les deux commandes partagent `FactureService` afin de garantir des totaux cohérents après chaque mutation.
 
-## Tests et vérifications
+## Tests & qualité
 ```bash
-php artisan test
-php artisan billing:interactive --help
-npm run build && php artisan migrate --seed
+php artisan test          # PHPUnit 10.5 + Collision 8
+php artisan billing:crud clients list --help
 ```
-Le test `tests/Feature/BillingApiTest` reproduit un cycle complet (client → produit → facture → détails → suppression) via l’API authentifiée en Basic.
+Tests notables :
+- `tests/Feature/BillingApiTest` : cycle complet Client → Produit → Facture → Détail → Suppression via API authentifiée.
+- `tests/Feature/BillingCrudCommandTest` : validation du CRUD console scriptable.
+- `tests/Unit/FactureServiceTest` : vérification métier (création/mise à jour + recalcul).
 
 ## Notes
-- Les totaux de facture sont recalculés après chaque mutation via `Facture::recalculateTotal()`.
-- Les resources conservent la compatibilité ascendante (clés PascalCase héritées du legacy .NET).
-- `Route::scopeBindings()` garantit la cohérence des liaisons enfant (facture/detail).
-- Les seeders fournissent des statuts représentatifs (`Paid`, `Sent`, `Draft`, `Cancelled`) pour l’ensemble des applications.
+- `FactureService` centralise la normalisation/synchronisation des détails pour tous les canaux.
+- Les messages flash, ressources JSON et vues ont été harmonisés (accents corrigés, Bootstrap 5).
+- `.env.example` inclut désormais locale, fuseau horaire, variables Vite et paramètres session/logs.
+- `routes/health.php` expose un statut JSON (`status`, `timestamp`, `app`). 
+
+> Astuce : le dossier `portfolio` contient la documentation transversale. Seules les sections relatives à ce dépôt doivent être mises à jour.

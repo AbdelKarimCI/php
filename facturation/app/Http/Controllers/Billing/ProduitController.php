@@ -28,7 +28,10 @@ class ProduitController extends Controller
         return view('produits.index', compact('produits'));
     }
 
-    public function create(): View\n    {\n        return view('produits.create', ['produit' => new Produit()]);\n    }
+    public function create(): View
+    {
+        return view('produits.create', ['produit' => new Produit()]);
+    }
 
     public function store(StoreProduitRequest $request): RedirectResponse
     {
@@ -68,4 +71,3 @@ class ProduitController extends Controller
             ->with('status', 'Produit supprimé.');
     }
 }
-
