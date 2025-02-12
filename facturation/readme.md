@@ -1,91 +1,100 @@
-# Facturation Laravel 11
+# Facturation Laravel 11 (PHP 8.4 ready)
 
-Suite de facturation complète construite avec PHP 8.3 et Laravel 11.0. Le même domaine métier est décliné en quatre applications : back‑office web, API REST, « bureau » embarqué dans le navigateur et outils console. L’objectif est de montrer l’ensemble des cas d’utilisation de l’écosystème Laravel 2024 tout en restant dans la stack historique du dépôt.
+Suite de facturation full-stack construite en PHP 8.4 et Laravel 11. Elle couvre le meme domaine metier (clients, produits, factures, lignes) via back-office web, API REST securisee Sanctum, application bureau Vue, commandes Artisan et tableau de bord analytique.
 
-## Panorama rapide
-- **Back-office web** : Blade + Bootstrap 5 + Vite, formulaires dynamiques et calcul des totaux en direct.
-- **API REST** : `Route::apiResource`, FormRequest + JsonResource, filtrage par statut/période et binding sur les identifiants métier.
-- **Application bureau** : Vue 2 + Axios montée sur `desktop/api/*`, prête à être empaquetée (Tauri/Electron) si besoin.
-- **Console** : deux commandes complémentaires `billing:interactive` (assistant SymfonyStyle) et `billing:crud` (CRUD scriptable) couvrant clients, produits, factures et lignes de détail.
+## Panorama 2025
+- Back-office web : Blade + Bootstrap 5 + Vite avec formulaire facture dynamique et rapport /home.
+- API REST : Route::apiResource, FormRequest/JsonResource, authentification Sanctum (POST/DELETE /api/auth/token), reporting /api/reports/summary.
+- Application bureau : Vue 2.7 (Vite) onglets Clients/Produits/Factures/Rapports consommant desktop/api/*.
+- Console : commandes billing:crud, billing:interactive (SymfonyStyle) et billing:report (Laravel Prompts, sortie JSON).
+- Services partages : FactureService transactionnel et BillingReportService.
+- PHP 8.4 : value object App\\ValueObjects\\Money avec property hooks pour normaliser les montants.
 
-## Nouveautés 2024‑04
-- Migration complète vers **PHP 8.3** et **Laravel 11.0** (bootstrap fluide, nouveau `Application::configure`, `handleRequest()` et `handleCommand()`).
-- Remise à niveau des dépendances : `guzzlehttp/guzzle ^7.9`, `laravel-vite-plugin ^1.0`, Vite 5, Bootstrap 5.3, Sass 1.71, Collision 8, Ignition 3, PHPUnit 10.5.
-- Introduction du service de domaine `App\Services\Billing\FactureService` partagé par le web, l’API, le desktop et la console (transactions + recalcul des totaux).
-- Nouvelle commande `php artisan billing:crud` pour automatiser tous les CRUD (JSON en paramètre, support des détails de facture).
-- Routes santé (`/health`), `.env.example` enrichi (locale, timezone, variables Vite), logging empilable (`LOG_STACK`), session paramétrable (`SESSION_ENCRYPT`, `SESSION_PATH`).
-- Jeux de tests renforcés : `tests/Unit/FactureServiceTest.php` et `tests/Feature/BillingCrudCommandTest.php` s’ajoutent au scénario API existant.
+## Nouveautes 2025-02
+- Bascule composer sur PHP ^8.4, configuration Sanctum (guard auth:sanctum, HasApiTokens, migration personal_access_tokens, config sanctum.php).
+- BillingReportService mutualise les KPI (HT cumule, encours, top clients/produits, factures recentes) exposes via API, desktop et Blade.
+- Onglet Rapports dans l'application bureau avec filtres de periode, cartes KPI, tableaux top clients/produits, liste des factures recentes.
+- Tableau de bord /home affichant les memes indicateurs.
+- Commande php artisan billing:report (options --from/--to/--json) basee sur Laravel Prompts.
+- Suite de tests etendue : BillingApiTest (Sanctum), BillingReportTest, BillingReportCommandTest.
+- Integration de Money (property hooks PHP 8.4) dans FactureService et le modele Facture.
 
 ## Stack applicative
 ### Backend
-- Laravel 11, `Route::scopeBindings()`, guard email vérifié, enum `App\Enums\FactureStatus` persistant (`etat`, `date_paiement`).
-- Requests unifiées (`BillingFormRequest`) compatibles snake_case / PascalCase grâce au mapper historique.
-- Seeders synchronisés (`ClientTableSeeder`, `ProduitTableSeeder`, `FactureTableSeeder`) pour disposer d’un environnement de démo complet.
+- Laravel 11 avec Application::configure, Route::scopeBindings, enums PHP.
+- FormRequests unifiees (snake_case / PascalCase) et JsonResources normalisees.
+- Services FactureService, BillingReportService, value object Money.
+- Authentification Sanctum (config/sanctum.php, middleware EnsureFrontendRequestsAreStateful, migration tokens).
 
 ### Front / Desktop
-- Compilation Vite 5 (`@vite('resources/js/...')`), CSS Bootstrap 5.3, Vue 2.7 avec plugin officiel Vite.
-- L’application bureau (`resources/js/components/DesktopApp.vue`) gère création clients/produits, factures, marquage payée et consultation de lignes via API dédiée.
+- Vite 5, Bootstrap 5.3, Vue 2.7 (resources/js/app.js et desktop.js).
+- DesktopApp.vue gere CRUD complet + reporting via endpoints desktop/api/*.
 
 ### Console
-- `php artisan billing:interactive` : navigation guidée, transactions automatiques, recalcul total, prompts sécurisés.
-- `php artisan billing:crud` : appel scriptable (JSON) couvrant `clients|produits|factures|details` avec actions `list|show|create|update|delete`.
+- billing:crud : CRUD scriptable (clients, produits, factures, details).
+- billing:interactive : assistant CLI avec navigation guidee.
+- billing:report : resume analytique, sortie tableau ou JSON, options de periode.
 
 ## Installation
-```bash
+`
 cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate --seed
 npm install
-```
-- **Mode développement** : `npm run dev` + `php artisan serve`
-- **Build production** : `npm run build`
+`
+- Developpement : 
+pm run dev + php artisan serve
+- Production : 
+pm run build
 
-> L’API REST exploite l’authentification HTTP Basic par défaut. Créez un utilisateur (`php artisan tinker`) ou adaptez la stratégie de sécurité selon vos besoins.
+Variables .env : SANCTUM_STATEFUL_DOMAINS, SANCTUM_EXPIRATION pour ajuster les tokens.
 
-## Points d’accès principaux
-- Back-office : `http://localhost:8000/factures` (auth + e‑mail vérifié).
-- Bureau : `http://localhost:8000/desktop` (sesssion + CSRF).
-- API REST : `http://localhost:8000/api/*` (HTTP Basic).
-- Santé : `http://localhost:8000/health`.
+## Authentification API (Sanctum)
+1. Creer un utilisateur (interface ou tinker).
+2. Generer un token :
+`
+curl -X POST http://localhost:8000/api/auth/token \
+     -H "Accept: application/json" \
+     -d "email=api@example.test" \
+     -d "password=secret" \
+     -d "device_name=cli"
+`
+3. Utiliser Authorization: Bearer <token>.
+4. Revoquer le token : DELETE /api/auth/token.
+
+## Points d acces
+- Dashboard : http://localhost:8000/home
+- Back-office : http://localhost:8000/factures
+- Bureau : http://localhost:8000/desktop
+- API REST : http://localhost:8000/api/*
+- Reporting : GET /api/reports/summary
+- Sante : http://localhost:8000/health
 
 ## API REST (extraits)
-| Méthode | Route | Description |
-| ------- | ----- | ----------- |
-| `GET /api/clients` | Liste paginée filtrable (`?search=`). |
-| `POST /api/clients` | Création client (identifiant métier, nom, email). |
-| `PUT /api/clients/{identifiant}` | Mise à jour par identifiant métier (scope binding). |
-| `GET /api/produits` | Catalogue produits. |
-| `POST /api/produits` | Création produit (référence unique, prix HT). |
-| `GET /api/factures` | Filtrage par statut, client, période (`?status=&client=&from=&to=`). |
-| `POST /api/factures` | Création factures + lignes (détails normalisés automatiquement). |
-| `PUT /api/factures/{numero}` | Mise à jour transactionnelle + recalcul total. |
-| `DELETE /api/factures/{numero}` | Suppression. |
-| `GET /api/factures/{numero}/details` | Consultation des lignes (binding scellé). |
-| `POST /api/factures-status/options` | Options d’énumération (valeur + libellé). |
+- POST /api/auth/token : emission token Sanctum.
+- DELETE /api/auth/token : revocation du token courant.
+- GET /api/clients : liste paginee filtrable (?search=).
+- POST /api/clients : creation client (identifiant metier, nom, email).
+- PUT /api/clients/{identifiant} : mise a jour via identifiant metier.
+- GET /api/produits : catalogue produits.
+- POST /api/produits : creation produit (reference unique, prix HT).
+- GET /api/factures : filtre statut/client/periode (?status=&client=&from=&to=).
+- POST /api/factures : creation facture + lignes normalisees.
+- GET /api/factures/{numero}/details : detail lignes.
+- GET /api/reports/summary : KPI agreges et top clients/produits.
 
 ## Console
-```bash
-php artisan billing:crud clients list
-php artisan billing:crud factures create --data='{"numero":"FA-CLI-001","client_id":1,"date_emission":"2024-04-24","details":[{"produit_reference":"PR001","quantite":2,"prix_unitaire":120}]}' 
-php artisan billing:interactive
-```
-Les deux commandes partagent `FactureService` afin de garantir des totaux cohérents après chaque mutation.
+- php artisan billing:crud clients list
+- php artisan billing:interactive
+- php artisan billing:report --from=2024-10-01 --to=2024-12-31
+- php artisan billing:report --json
 
-## Tests & qualité
-```bash
-php artisan test          # PHPUnit 10.5 + Collision 8
-php artisan billing:crud clients list --help
-```
-Tests notables :
-- `tests/Feature/BillingApiTest` : cycle complet Client → Produit → Facture → Détail → Suppression via API authentifiée.
-- `tests/Feature/BillingCrudCommandTest` : validation du CRUD console scriptable.
-- `tests/Unit/FactureServiceTest` : vérification métier (création/mise à jour + recalcul).
+## Tests & qualite
+- php artisan test
+- BillingApiTest (Sanctum), BillingReportTest, BillingReportCommandTest, BillingCrudCommandTest, FactureServiceTest.
 
 ## Notes
-- `FactureService` centralise la normalisation/synchronisation des détails pour tous les canaux.
-- Les messages flash, ressources JSON et vues ont été harmonisés (accents corrigés, Bootstrap 5).
-- `.env.example` inclut désormais locale, fuseau horaire, variables Vite et paramètres session/logs.
-- `routes/health.php` expose un statut JSON (`status`, `timestamp`, `app`). 
-
-> Astuce : le dossier `portfolio` contient la documentation transversale. Seules les sections relatives à ce dépôt doivent être mises à jour.
+- Money illustre les property hooks PHP 8.4 pour garantir la precision des montants.
+- BillingReportService centralise les agregations pour tous les canaux.
+- La documentation portfolio ne doit mettre a jour que la section « php ».

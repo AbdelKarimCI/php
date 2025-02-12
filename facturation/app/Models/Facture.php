@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\FactureStatus;
 use Carbon\CarbonImmutable;
+use App\ValueObjects\Money;
+use App\Models\DetailFacture;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -60,7 +62,13 @@ class Facture extends Model
 
     public function recalculateTotal(): void
     {
-        $this->total_ht = $this->details()->sum('total_ligne');
+        $sum = new Money();
+
+        $this->details()->each(function (DetailFacture $detail) use ($sum): void {
+            $sum->add((float) $detail->total_ligne);
+        });
+
+        $this->total_ht = $sum->value();
         $this->save();
     }
 

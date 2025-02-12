@@ -4,6 +4,17 @@ Ce document présente les principaux commits du dépôt php.
 
 ## Chronologie
 
+### 2025-02-12 | 11.2
+- Message : Passage a PHP 8.4, tokens Sanctum, reporting transversal et analytics console
+- Contexte (extrait du README) : Suite de facturation Laravel 11 (PHP 8.4) avec API Sanctum, onglet Rapports Vue, widgets Blade, commande billing:report et value object Money utilisant les property hooks.
+- Points forts :
+  - Contraintes Composer php ^8.4, configuration Sanctum complete (config/sanctum.php, guard auth:sanctum, migration personal_access_tokens, trait HasApiTokens, middleware stateful).
+  - Nouveau App\Services\Billing\BillingReportService alimente /api/reports/summary, l'onglet Rapports du desktop, le dashboard /home et la commande CLI.
+  - Application bureau Vue enrichie d'un quatrieme onglet avec filtres de periode, cartes KPI, top clients/produits et liste des factures recentes.
+  - Commande Artisan php artisan billing:report basee sur Laravel Prompts (options --from, --to, --json) pour exploiter les analytics en ligne de commande.
+  - Demonstration des property hooks PHP 8.4 via App\ValueObjects\Money integre dans FactureService et le modele Facture.
+  - Tests actualises (BillingApiTest en Sanctum) et nouveaux scenarios (BillingReportTest, BillingReportCommandTest), documentation README/historiques synchronisee.
+
 ### 2024-04-24 | 11.0
 - Message : Passage à Laravel 11 + PHP 8.3 (service de domaine, commande CRUD, santé, tests supplémentaires)
 - Contexte (extrait du README) : Suite de facturation Laravel 11 (PHP 8.3, service FactureService mutualisé, Vite 5, console interactive et scriptable) couvrant web, API, bureau et console.
@@ -146,3 +157,4 @@ Ce document présente les principaux commits du dépôt php.
   - Node.js / NPM (Laravel Mix)
   - MySQL 5.6+ (ou MariaDB compatible)
   - `routes/web.php`, `routes/api.php`, `routes/console.php`, `routes/channels.php` : decoupage Laravel 5.4 (routes web avec sessions/CSRF, API stateless avec throttling 60 req/min, commandes Artisan declarees par closure, canaux de broadcast).
+

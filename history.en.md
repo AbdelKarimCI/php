@@ -2,6 +2,17 @@
 
 This document provides English translations of the README content for each commit in the `php` repository.
 
+### 2025-02-12 | 11.2
+- Message: PHP 8.4 adoption, Sanctum tokens, cross-channel reporting and CLI analytics
+- Context (from README): Laravel 11 billing suite on PHP 8.4 with Sanctum-authenticated API, Vue desktop reports tab, Blade dashboard widgets, reporting CLI, and PHP 8.4 property hooks via a Money value object.
+- Highlights:
+  - Composer bumped to `php ^8.4`; Laravel Sanctum configured (`config/sanctum.php`, guard `auth:sanctum`, migration `personal_access_tokens`, `HasApiTokens` on User, middleware registered).
+  - New `App\Services\Billing\BillingReportService` powering `/api/reports/summary`, the Vue desktop **Reports** tab, the `/home` dashboard and `php artisan billing:report`.
+  - Desktop SPA gains a fourth tab with KPI cards, top clients/products tables and recent invoices list (period filters supported).
+  - Fresh `billing:report` Artisan command (Laravel Prompts, `--from/--to/--json`) delivering analytics directly in the CLI.
+  - PHP 8.4 property hooks showcased via `App\ValueObjects\Money`, ensuring consistent rounding across `FactureService` and the `Facture` model.
+  - Test suite extended (`BillingApiTest` updated for Sanctum tokens, new `BillingReportTest` and `BillingReportCommandTest`) with README and portfolio documentation refreshed.
+
 ### 2024-04-24 | 11.0
 - Message: Upgrade to Laravel 11 + PHP 8.3 (shared domain service, CRUD console command, health endpoint, extended tests)
 - Context (from README): Laravel 11 billing suite (PHP 8.3, unified FactureService, Vite 5, interactive and scriptable console) covering web, API, desktop and console apps.

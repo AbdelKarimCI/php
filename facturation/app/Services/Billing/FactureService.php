@@ -5,6 +5,7 @@ namespace App\Services\Billing;
 use App\Enums\FactureStatus;
 use App\Models\Facture;
 use App\Models\Produit;
+use App\ValueObjects\Money;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -58,12 +59,14 @@ class FactureService
                 $prix = (float) ($detail['prix_unitaire'] ?? $produit?->prix_unitaire ?? 0);
                 $quantite = (int) ($detail['quantite'] ?? 1);
 
+                $lineTotal = new Money($prix * $quantite);
+
                 return [
                     'produit_reference' => $reference ?? $produit?->reference,
                     'designation' => $detail['designation'] ?? $produit?->designation,
                     'prix_unitaire' => $prix,
                     'quantite' => $quantite,
-                    'total_ligne' => round($prix * $quantite, 2),
+                    'total_ligne' => $lineTotal->value(),
                     'produit_id' => $detail['produit_id'] ?? $produit?->id,
                 ];
             })

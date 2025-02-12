@@ -4,6 +4,17 @@
 
 ## التسلسل الزمني
 
+### 2025-02-12 | 11.2
+- الرسالة: اعتماد PHP 8.4، دمج Sanctum، خدمة تقارير موحدة، وأدوات تحليلات عبر CLI
+- السياق (من README): جناح الفوترة Laravel 11 على PHP 8.4 مع API محمية بـ Sanctum، تبويب تقارير في تطبيق سطح المكتب Vue، لوحة معلومات Blade، وأمر billing:report بالإضافة إلى كائن قيمة Money يستخدم خاصية property hooks في PHP 8.4.
+- أبرز النقاط:
+  - تحديث Composer إلى php ^8.4، تهيئة Sanctum (ملف config/sanctum.php، حارس auth:sanctum، هجرة personal_access_tokens، إضافة HasApiTokens للموديل User، وتفعيل middleware stateful).
+  - خدمة جديدة App\\Services\\Billing\\BillingReportService تغذي /api/reports/summary وتبويب التقارير في سطح المكتب ولوحة /home وأمر CLI.
+  - تطبيق سطح المكتب Vue حصل على تبويب **التقارير** مع مرشحات فترة وبطاقات KPI وجداول لأفضل العملاء/المنتجات وقائمة بالفواتير الأحدث.
+  - أمر Artisan php artisan billing:report يستفيد من Laravel Prompts ويدعم الخيارات --from و--to و--json لإخراج التحليلات في الطرفية.
+  - إظهار ميزات PHP 8.4 عبر كائن القيمة App\\ValueObjects\\Money لضمان دقة الأرقام داخل FactureService ونموذج Facture.
+  - تحديثات اختبارية (BillingApiTest لرموز Sanctum) واختبارات جديدة (BillingReportTest, BillingReportCommandTest) مع تحديث README والسجلات.
+
 ### 2024-04-24 | 11.0
 - الرسالة: الترقية إلى Laravel 11 وPHP 8.3 (خدمة نطاق، أمر CRUD، صحة، اختبارات إضافية)
 - السياق (من README): حزمة فوترينغ Laravel 11 (PHP 8.3، خدمة FactureService موحدة، Vite 5، وحدة تحكم تفاعلية وقابلة للبرمجة) تغطي الويب وواجهة API وتطبيق المكتب والكونسول.
@@ -128,6 +139,7 @@ esources/sass) ونماذج مصادقة معاد تصميمها.
 - الرسالة: إطلاق نسخة Laravel 5.0 للفوترة.
 - السياق (من README): تطبيق Laravel 5.4 (متوافق مع PHP >= 7.1.0) يعيد بناء مشروعي .NET WebApiApp وWebFormsApp باستخدام MySQL.
 - أبرز النقاط من README (PHP 7.1.x، Composer، Mix، MySQL 5.6+، تقسيم ملفات التوجيه).
+
 
 
 
